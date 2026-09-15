@@ -65,13 +65,20 @@ async def handleDeleteSchedule(scheduleID : str) -> DeleteScheduleResponse:
 
 
 async def handleLoadSchedules() -> LoadSchedulesResponse:
+
+    scheduleRecords : list[SchedulesSchema] = list()
     # Step 1 , Get all records from Loans 
     loanFilters : LoanFilter  = LoanFilter(
             activeStatus = True
         )
     loanDetailResponse : GetLoanDetailsResponse = handleGetAllLoans(loanFilters)
     if loanDetailResponse.loanDetailsList:
-       pass
+       for row in loanDetailResponse.loanDetailsList:
+        scheduleRecords.append(
+            SchedulesSchema(
+                
+            )
+        )
     else:
         logging.exception("Could not find loan details")
 
