@@ -32,4 +32,4 @@ async def updateCreditHistory(creditHistoryID:str,request: UpdateCreditHistory):
 @creditHistoryRouter.delete("/{creditHistoryID}")
 async def deleteCreditHistory(creditHistoryID:str):
     response : DeleteCreditHistoryResponse= await handleDeleteCreditHistory(creditHistoryID)
-    return JSONResponse(status_code=response.statusCode,content=response.model_dump())
+    return JSONResponse(status_code=response.statusCode,content=response.model_dump(mode="json"))

@@ -2,6 +2,7 @@ import Text from "../UI/Text"
 import { FaEdit } from "react-icons/fa";
 import { MdDeleteForever } from "react-icons/md";
 import type { TransactionDetails } from "./Types";
+import { formatToISTDateOnly } from "../../Utils/dateUtils";
 
 type transactionListType = {
     transactionList: TransactionDetails[]
@@ -39,7 +40,7 @@ function ListTransactions({ transactionList, onEditTransaction, onDeleteTransact
                                         <Text color="primary" size="label">{row.description}</Text>
                                     </td>
                                     <td className="px-4 py-3 whitespace-nowrap text-left">
-                                        <Text color="primary" size="label">{row.transactionDate ? new Date(row.transactionDate).toISOString().split("T")[0] : ""}</Text>
+                                        <Text color="primary" size="label">{formatToISTDateOnly(row.transactionDate)}</Text>
                                     </td>
                                     <td className="px-4 py-3 whitespace-nowrap text-left">
                                         <Text color={row.transactionType === "credit" ? "primary" : "danger"} size="label">

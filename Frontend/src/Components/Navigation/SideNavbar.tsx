@@ -6,6 +6,7 @@ import { FaHandHoldingDollar } from "react-icons/fa6";
 import { GiPayMoney } from "react-icons/gi";
 import { FaPeopleGroup } from "react-icons/fa6";
 import { FaFileInvoiceDollar, FaCalendarAlt } from "react-icons/fa";
+import { BiCategory } from "react-icons/bi";
 import { Link } from "react-router-dom";
 function SideNavbar() {
     return (
@@ -43,6 +44,11 @@ function SideNavbar() {
             <li>
                 <Link to="/bills">
                     <NavItem Icon={FaFileInvoiceDollar} name="Bills" onClick={() => { }} />
+                </Link>
+            </li>
+            <li>
+                <Link to="/categories">
+                    <NavItem Icon={BiCategory} name="Categories" onClick={() => { }} />
                 </Link>
             </li>
             <li>

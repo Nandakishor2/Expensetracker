@@ -9,6 +9,7 @@ import CreditHistory from "../Pages/CreditHistory"
 import Bills from "../Pages/Bills"
 import Schedules from "../Pages/Schedules"
 import Transactions from "../Pages/Transactions"
+import Categories from "../Pages/Categories"
 
 function MainActivity() {
     return (
@@ -23,6 +24,7 @@ function MainActivity() {
                     <Route path="/income" element={<IncomeSources />} />
                     <Route path="/debts" element={<CreditHistory />} />
                     <Route path="/bills" element={<Bills />} />
+                    <Route path="/categories" element={<Categories />} />
                     <Route path="/schedules" element={<Schedules />} />
                     <Route path="/transactions" element={<Transactions />} />
                 </Routes>

@@ -4,6 +4,7 @@ import type { TransactionDetails } from "./Types"
 import TransactionFormFields from "./TransactionFormFields"
 import { updateTransaction } from "../../API/transactionsAPI"
 import { useAPIResponse } from "../../Context/APIResponse"
+import { formatToISTDateInput } from "../../Utils/dateUtils"
 
 type TransactionUpdateProps = {
     existingDetails: TransactionDetails
@@ -13,7 +14,7 @@ type TransactionUpdateProps = {
 function UpdateTransaction({ existingDetails, refreshTableFunction }: TransactionUpdateProps) {
     const [details, setDetails] = useState<TransactionDetails>({
         ...existingDetails,
-        transactionDate: existingDetails.transactionDate ? String(existingDetails.transactionDate).split("T")[0] : ""
+        transactionDate: formatToISTDateInput(existingDetails.transactionDate)
     })
     const [isSubmitting, setIsSubmitting] = useState(false)
     const { showSuccess, showFailure } = useAPIResponse()
@@ -21,7 +22,7 @@ function UpdateTransaction({ existingDetails, refreshTableFunction }: Transactio
     useEffect(() => {
         setDetails({
             ...existingDetails,
-            transactionDate: existingDetails.transactionDate ? String(existingDetails.transactionDate).split("T")[0] : ""
+            transactionDate: formatToISTDateInput(existingDetails.transactionDate)
         })
     }, [existingDetails])
 
@@ -61,7 +62,7 @@ function UpdateTransaction({ existingDetails, refreshTableFunction }: Transactio
                 <Button type="button" variant="ghost" onClick={() => {
                     setDetails({
                         ...existingDetails,
-                        transactionDate: existingDetails.transactionDate ? String(existingDetails.transactionDate).split("T")[0] : ""
+                        transactionDate: formatToISTDateInput(existingDetails.transactionDate)
                     })
                 }} className="text-sm" disabled={isSubmitting}>Reset</Button>
                 <Button type="button" variant="primary" onClick={handleUpdate} className="text-sm" disabled={isSubmitting}>

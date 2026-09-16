@@ -11,7 +11,7 @@ async def getPeople(filters: PeopleFilter = Depends()) -> GetPeopleDetailsRespon
     response : GetPeopleDetailsResponse = await handleGetPeopleDetails(filters)
     return JSONResponse(
         status_code= response.statusCode,
-        content=response.model_dump()
+        content=response.model_dump(mode="json")
     )
 
 @peopleRouter.post("/")
@@ -19,7 +19,7 @@ async def createPeople(people : CreatePerson) -> CreatePersonDetailsResponse:
     response : CreatePersonDetailsResponse = await handleCreatePersonDetails(people)
     return JSONResponse(
         status_code= response.statusCode,
-        content=response.model_dump()
+        content=response.model_dump(mode="json")
     )
 
 @peopleRouter.put("/{personID}")
@@ -36,5 +36,5 @@ async def deletePeople(personID : str) -> DeletePersonDetailsResponse:
     response : DeletePersonDetailsResponse = await handleDeletePersonDetails(personID)
     return JSONResponse(
         status_code= response.statusCode,
-        content=response.model_dump()
+        content=response.model_dump(mode="json")
     )

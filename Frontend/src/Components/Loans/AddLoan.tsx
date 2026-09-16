@@ -4,6 +4,7 @@ import type { loanDetails } from "./Types"
 import LoanFormFields from "./LoanFormFields"
 import { createLoanDetails } from "../../API/LoansAPI"
 import { useAPIResponse } from "../../Context/APIResponse"
+import { formatToISTDateInput } from "../../Utils/dateUtils"
 
 type AddLoanProps = {
     refreshTableFunction: () => Promise<any>
@@ -16,7 +17,7 @@ function AddLoan({ refreshTableFunction }: AddLoanProps) {
         companyName: "",
         purpose: "",
         loanAmount: 0,
-        startDate: new Date().toISOString().split("T")[0],
+        startDate: formatToISTDateInput(new Date()),
         endDate: "",
         emiDate: 0,
         rateOfIntrest: 0,

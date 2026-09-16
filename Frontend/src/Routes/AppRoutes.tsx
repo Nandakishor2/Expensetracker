@@ -8,6 +8,7 @@ import CreditHistory from '../Pages/CreditHistory'
 import Bills from '../Pages/Bills'
 import Schedules from '../Pages/Schedules'
 import Transactions from '../Pages/Transactions'
+import Categories from '../Pages/Categories'
 
 function AppRoutes() {
     return (
@@ -20,6 +21,7 @@ function AppRoutes() {
                     <Route element={<IncomeSources />} path='/income' />
                     <Route element={<CreditHistory />} path='/debts' />
                     <Route element={<Bills />} path='/bills' />
+                    <Route element={<Categories />} path='/categories' />
                     <Route element={<Schedules />} path='/schedules' />
                     <Route element={<Transactions />} path='/transactions' />
                 </Route>

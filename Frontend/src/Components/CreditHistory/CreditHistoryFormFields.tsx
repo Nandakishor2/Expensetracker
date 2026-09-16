@@ -4,6 +4,7 @@ import SelectGroup from "../Forms/SelectGroup"
 import type { CreditHistoryDetails } from "./Types"
 import { getPeople } from "../../API/peopleAPI"
 import type { PersonDetails } from "../People/Types"
+import { formatToISTDateInput } from "../../Utils/dateUtils"
 
 type CreditHistoryFormFieldsProps = {
     creditHistoryDetails: Partial<CreditHistoryDetails>
@@ -83,7 +84,7 @@ function CreditHistoryFormFields({ creditHistoryDetails, onChange }: CreditHisto
                     id="txtRecievedDate"
                     name="recievedDate"
                     labelName="RECEIVED DATE"
-                    value={creditHistoryDetails.recievedDate ? String(creditHistoryDetails.recievedDate).split("T")[0] : ""}
+                    value={formatToISTDateInput(creditHistoryDetails.recievedDate)}
                     type="date"
                     onChange={onChange}
                 />
@@ -93,7 +94,7 @@ function CreditHistoryFormFields({ creditHistoryDetails, onChange }: CreditHisto
                     id="txtDueDate"
                     name="dueDate"
                     labelName="REPAYMENT DUE DATE"
-                    value={creditHistoryDetails.dueDate ? String(creditHistoryDetails.dueDate).split("T")[0] : ""}
+                    value={formatToISTDateInput(creditHistoryDetails.dueDate)}
                     type="date"
                     onChange={onChange}
                 />
@@ -130,7 +131,7 @@ function CreditHistoryFormFields({ creditHistoryDetails, onChange }: CreditHisto
                             id="txtDueClearedDate"
                             name="dueClearedDate"
                             labelName="DUE CLEARED DATE"
-                            value={creditHistoryDetails.dueClearedDate ? String(creditHistoryDetails.dueClearedDate).split("T")[0] : ""}
+                            value={formatToISTDateInput(creditHistoryDetails.dueClearedDate)}
                             type="date"
                             onChange={onChange}
                         />

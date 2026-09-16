@@ -1,6 +1,7 @@
 from pydantic import BaseModel,Field
 from enum import Enum
 from typing import Optional
+from datetime import datetime
 
 class StatusEnum(str,Enum):
     PENDING = "pending"
@@ -15,7 +16,7 @@ class TransactionTypeEnum(str,Enum):
 class ScheduleBase(BaseModel):
     name:str = Field(default=None,description="Name of the schedule ")
     description:str = Field(default=None,description="Short explanation for the schedule")
-    dueDate:str = Field(default=None,description="Duedate when the schedule is")
+    dueDate:datetime = Field(default=...,description="Duedate when the schedule transaction")
     loanID:str = Field(default=None,description="Loan For which emi must be paid")
     billID:str = Field(default=None,description="Bill which must be paid")
     incomeID:str = Field(default=None,description="Income that is about to come ")

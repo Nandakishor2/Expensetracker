@@ -14,7 +14,7 @@ function AddPerson({ refreshTableFunction }: AddPersonProps) {
         name: "",
         contactNumber: "",
         whatsappNumber: "",
-        email: null
+        email: undefined
     }
 
     const [personDetails, setPersonDetails] = useState<CreatePerson>(defaultPersonDetails)

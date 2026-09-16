@@ -1,6 +1,6 @@
 type TransactionDetails = {
     transactionID: string
-    category: "food" | "bills" | "loans" | "transfer" | "other"
+    category: string
     description: string
     transactionDate: string | Date
     scheduleID?: string | null

@@ -1,7 +1,7 @@
 from Database.Schedules import addNewSchedule, getSchedule, getScheduleList, updateSchedule, deleteSchedule
 from Responses.Schedules import CreateScheduleResponse, GetScheduleResponse, UpdateScheduleResponse, DeleteScheduleResponse , LoadSchedulesResponse
 
-from Models.Schedules import Schedule, CreateSchedule, UpdateSchedule, ScheduleFilter
+from Models.Schedules import Schedule, CreateSchedule, UpdateSchedule, ScheduleFilter,StatusEnum
 from Schema.Schedules import SchedulesSchema
 from Utils.GenerateUUID import generateUUID
 from typing import Optional
@@ -19,7 +19,8 @@ from Models.Bills import BillFilter
 from Responses.IncomeSource import GetIncomeSourceResponse
 from Services.IncomeSource import handleGetIncomeSourceList
 from Models.IncomeSource import IncomeSourceFilter
-
+from datetime import datetime,timezone
+from Models.Schedules import TransactionTypeEnum
 import logging
 async def handleCreateSchedule(createSchedule : CreateSchedule) -> CreateScheduleResponse:
     scheduleSchema : SchedulesSchema = SchedulesSchema(**createSchedule.model_dump(),
@@ -67,18 +68,26 @@ async def handleDeleteSchedule(scheduleID : str) -> DeleteScheduleResponse:
 async def handleLoadSchedules() -> LoadSchedulesResponse:
 
     scheduleRecords : list[SchedulesSchema] = list()
+    today = datetime.now(timezone.utc)
     # Step 1 , Get all records from Loans 
     loanFilters : LoanFilter  = LoanFilter(
             activeStatus = True
         )
-    loanDetailResponse : GetLoanDetailsResponse = handleGetAllLoans(loanFilters)
+    loanDetailResponse : GetLoanDetailsResponse = await handleGetAllLoans(loanFilters)
     if loanDetailResponse.loanDetailsList:
-       for row in loanDetailResponse.loanDetailsList:
-        scheduleRecords.append(
-            SchedulesSchema(
-                
+        for row in loanDetailResponse.loanDetailsList:
+            scheduleRecords.append(
+                SchedulesSchema(
+                    scheduleID = f"{today.strftime('%B')}-{today.strftime('%Y')}-{row.loanID}",
+                    name = row.companyName,
+                    description = row.purpose,
+                    dueDate = datetime(today.year,today.month,row.emiDate),
+                    loanID = row.loanID,
+                    transactionType = TransactionTypeEnum.DEBIT,
+                    amount = row.emiAmount,
+                    sessionStatus = StatusEnum.PENDING
+                )
             )
-        )
     else:
         logging.exception("Could not find loan details")
 
@@ -86,9 +95,21 @@ async def handleLoadSchedules() -> LoadSchedulesResponse:
     billFilters : BillFilter  = BillFilter(
             isActive = True
     )
-    billDetailsResponse : GetBillResponse = handleGetBillList(billFilters)
+    billDetailsResponse : GetBillResponse = await handleGetBillList(billFilters)
     if billDetailsResponse.billList:
-       pass
+        for row in billDetailsResponse.billList:
+            SchedulesSchema(
+                    scheduleID = f"{today.strftime('%B')}-{today.strftime('%Y')}-{row.billID}",
+                    name = row.organization,
+                    description = row.description,
+                    dueDate = datetime(today.year,today.month,row.dueDate),
+                    billID = row.billID,
+                    transactionType = TransactionTypeEnum.DEBIT,
+                    amount = 0,
+                    sessionStatus = StatusEnum.PENDING
+                )
+
+
     else:
         logging.exception("Could not find bill details")
 
@@ -96,8 +117,20 @@ async def handleLoadSchedules() -> LoadSchedulesResponse:
     incomeSourceFilter : IncomeSourceFilter  = IncomeSourceFilter(
         incomeSourceStatus = True
     )
-    incomeSourceDetailsResponse : GetIncomeSourceResponse = handleGetIncomeSourceList(incomeSourceFilter)
+    incomeSourceDetailsResponse : GetIncomeSourceResponse = await handleGetIncomeSourceList(incomeSourceFilter)
     if incomeSourceDetailsResponse.incomeSourceList:
-       pass
+        for row in incomeSourceDetailsResponse.incomeSourceList:
+            SchedulesSchema(
+                scheduleID = f"{today.strftime('%B')}-{today.strftime('%Y')}-{row.incomeID}",
+                name = row.sourceName,
+                description = row.sourceName,
+                dueDate = datetime(today.year,today.month,row.creditedDate),
+                incomeID = row.incomeID,
+                transactionType = TransactionTypeEnum.CREDIT,
+                amount = row.amount,
+                sessionStatus = StatusEnum.PENDING
+            )
     else:
         logging.exception("Could not find bill details")
+
+    print(scheduleRecords)

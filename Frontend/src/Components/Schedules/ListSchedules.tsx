@@ -2,6 +2,7 @@ import Text from "../UI/Text"
 import { FaEdit } from "react-icons/fa";
 import { MdDeleteForever } from "react-icons/md";
 import type { ScheduleDetails } from "./Types";
+import { formatToISTDateOnly } from "../../Utils/dateUtils";
 
 type scheduleListType = {
     scheduleList: ScheduleDetails[]
@@ -39,7 +40,7 @@ function ListSchedules({ scheduleList, onEditSchedule, onDeleteSchedule }: sched
                                         <Text color="primary" size="label">{row.description}</Text>
                                     </td>
                                     <td className="px-4 py-3 whitespace-nowrap text-left">
-                                        <Text color="primary" size="label">{row.dueDate ? new Date(row.dueDate).toISOString().split("T")[0] : ""}</Text>
+                                        <Text color="primary" size="label">{formatToISTDateOnly(row.dueDate)}</Text>
                                     </td>
                                     <td className="px-4 py-3 whitespace-nowrap text-left">
                                         <Text color="primary" size="label">{row.loanID || "-"}</Text>

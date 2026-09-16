@@ -3,7 +3,7 @@ from pydantic import Field,BaseModel
 from typing import Optional
 
 class IncomeSourceBase(BaseModel):
-    sourceName : str = Field(..., description="Name for the source", index=True)
+    sourceName : str = Field(..., description="Name for the source")
     creditedDate : int = Field(..., description="The date when the money will be credited")
     amount : float = Field(..., description="Amount that will be credited")
     accountID : str = Field(..., description="Bank Account ID where the money be credited")

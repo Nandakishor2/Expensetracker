@@ -2,6 +2,7 @@ import Text from "../UI/Text"
 import { FaEdit } from "react-icons/fa";
 import { MdDeleteForever } from "react-icons/md";
 import type { loanDetails } from "./Types";
+import { formatToISTDateOnly } from "../../Utils/dateUtils";
 
 type loanListType = {
     loanDetailsList: loanDetails[]
@@ -50,10 +51,10 @@ function ListLoans({ loanDetailsList, onEditLoan, onDeleteLoan }: loanListType) 
                                         <Text color="primary" size="label">{row.loanAmount}</Text>
                                     </td>
                                     <td className="px-4 py-3 whitespace-nowrap text-left">
-                                        <Text color="primary" size="label">{row.startDate ? new Date(row.startDate).toISOString().split("T")[0] : ""}</Text>
+                                        <Text color="primary" size="label">{formatToISTDateOnly(row.startDate)}</Text>
                                     </td>
                                     <td className="px-4 py-3 whitespace-nowrap text-left">
-                                        <Text color="primary" size="label">{row.endDate ? new Date(row.endDate).toISOString().split("T")[0] : ""}</Text>
+                                        <Text color="primary" size="label">{formatToISTDateOnly(row.endDate)}</Text>
                                     </td>
                                     <td className="px-4 py-3 whitespace-nowrap text-left">
                                         <Text color="primary" size="label">{row.emiDate}</Text>

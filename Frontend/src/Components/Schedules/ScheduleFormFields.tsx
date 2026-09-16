@@ -8,6 +8,7 @@ import { getIncomeSources } from "../../API/incomeSourceAPI"
 import type { loanDetails } from "../Loans/Types"
 import type { BillDetails } from "../Bills/Types"
 import type { IncomeSourceDetails } from "../IncomeSource/Types"
+import { formatToISTDateInput } from "../../Utils/dateUtils"
 
 type ScheduleFormFieldsProps = {
     scheduleDetails: Partial<ScheduleDetails>
@@ -80,7 +81,7 @@ function ScheduleFormFields({ scheduleDetails, onChange }: ScheduleFormFieldsPro
                     id="txtDueDate"
                     name="dueDate"
                     labelName="DUE DATE"
-                    value={scheduleDetails.dueDate ? String(scheduleDetails.dueDate).split("T")[0] : ""}
+                    value={formatToISTDateInput(scheduleDetails.dueDate)}
                     type="date"
                     onChange={onChange}
                 />

@@ -4,6 +4,8 @@ import { type TransactionDetails } from "../Components/Transactions/Types"
 import ListTransactions from "../Components/Transactions/ListTransactions"
 import UpdateTransaction from "../Components/Transactions/UpdateTransaction"
 import { deleteTransaction, getTransactions } from "../API/transactionsAPI"
+import { getCategoryDetails } from "../API/categoryAPI"
+import type { CategoryDetails } from "../Components/Categories/Types"
 import { useAPIResponse } from "../Context/APIResponse"
 import TextGroup from "../Components/Forms/TextGroup"
 import SelectGroup from "../Components/Forms/SelectGroup"
@@ -12,6 +14,7 @@ import Button from "../Components/UI/Button"
 function Transactions() {
     const [txList, setTxList] = useState<TransactionDetails[]>([])
     const [selectedTx, setSelectedTx] = useState<TransactionDetails | null>(null)
+    const [categories, setCategories] = useState<CategoryDetails[]>([])
     const { showSuccess, showFailure } = useAPIResponse()
 
     const [filters, setFilters] = useState({
@@ -22,6 +25,33 @@ function Transactions() {
         minAmount: "",
         maxAmount: ""
     })
+
+    useEffect(() => {
+        async function fetchCategories() {
+            try {
+                const res = await getCategoryDetails({ activeStatus: true })
+                setCategories(res.categoryList || [])
+            } catch (err) {
+                console.error("Failed to fetch categories for transaction filter", err)
+            }
+        }
+        fetchCategories()
+    }, [])
+
+    const categoryFilterOptions: Record<string, string> = { "all": "All Categories" }
+    if (categories.length > 0) {
+        categories.forEach(c => {
+            const key = c.categoryID || c.categoryName
+            categoryFilterOptions[key] = c.categoryName
+        })
+    } else {
+        categoryFilterOptions["food"] = "Food"
+        categoryFilterOptions["bills"] = "Bills"
+        categoryFilterOptions["loans"] = "Loans"
+        categoryFilterOptions["utility"] = "Utility"
+        categoryFilterOptions["transfer"] = "Transfer"
+        categoryFilterOptions["other"] = "Other"
+    }
 
     const refreshTxTable = useCallback(async (currentFilters?: typeof filters) => {
         try {
@@ -79,7 +109,7 @@ function Transactions() {
                         name="category"
                         labelName="CATEGORY"
                         value={filters.category || "all"}
-                        dropdownItems={{ "all": "All Categories", "food": "Food", "bills": "Bills", "loans": "Loans", "transfer": "Transfer", "other": "Other" }}
+                        dropdownItems={categoryFilterOptions}
                         onChange={(e) => setFilters(prev => ({ ...prev, category: e.target.value }))}
                     />
                     <SelectGroup 

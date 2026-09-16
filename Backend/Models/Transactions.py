@@ -8,15 +8,8 @@ class TransactionType(str, Enum):
     DEBIT = "debit"
 
 
-class Category(str,Enum):
-    FOOD = "food"
-    BILLS = "bills"
-    LOANS = "loans"
-    TRANSFER = "transfer"
-    OTHER = "other"
-
 class TransactionBase(BaseModel):   
-    category : Category = Field(..., description="Name of the category")
+    category : str = Field(..., description="Name or ID of the category")
     description : str = Field(..., description="Short explanation for the transaction")
     transactionDate : datetime = Field(default_factory= lambda : datetime.now(timezone.utc), description="Date when transaction were carried out")
     scheduleID : Optional[str] = Field(None, description="Duedate when the schedule is",min_length=1)
@@ -34,17 +27,17 @@ class TransactionBase(BaseModel):
     @model_validator(mode="after")
     def validateSource(self):
 
-        if self.scheduleID or self.loanID or self.billID or self.incomeID:
+        if self.scheduleID or self.loanID or self.billID or self.incomeID or self.category:
             pass
         else:
-            raise ValueError("The transaction should be backed by atlest one of these , Loan , Bill , Income , Schedule")
+            raise ValueError("The transaction should be backed by at least one of these: Category, Loan, Bill, Income, Schedule")
         return self
 
 class Transaction(TransactionBase):
     transactionID : str = Field(..., description="Unique Identifier for the transaction")
 
 class UpdateTransaction(BaseModel):
-    category : Optional[Category] = Field(None, description="Name of the category")
+    category : Optional[str] = Field(None, description="Name or ID of the category")
     description : Optional[str] = Field(None, description="Short explanation for the transaction")
     transactionDate : Optional[datetime] = Field(None, description="Date when transaction were carried out")
     scheduleID : Optional[str] = Field(None, description="Duedate when the schedule is")
@@ -60,7 +53,7 @@ class UpdateTransaction(BaseModel):
         return ensure_utc(value)
 
 class TransactionFilter(BaseModel):
-    category: Optional[Category] = None
+    category: Optional[str] = None
     transactionType: Optional[TransactionType] = None
     transactionDateFrom: Optional[datetime] = None
     transactionDateTo: Optional[datetime] = None

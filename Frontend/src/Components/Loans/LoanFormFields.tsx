@@ -4,6 +4,7 @@ import SelectGroup from "../Forms/SelectGroup"
 import type { loanDetails } from "./Types"
 import { getAccountDetails } from "../../API/accountAPI"
 import type { AccountDetails } from "../Accounts/Types"
+import { formatToISTDateInput } from "../../Utils/dateUtils"
 
 type LoanFormFieldsProps = {
     loanDetails: loanDetails
@@ -94,7 +95,7 @@ function LoanFormFields({ loanDetails, onChange, isEditMode = false }: LoanFormF
                     id="txtStartDate"
                     name="startDate"
                     labelName="START DATE"
-                    value={loanDetails.startDate ? String(loanDetails.startDate).split("T")[0] : ""}
+                    value={formatToISTDateInput(loanDetails.startDate)}
                     type="date"
                     onChange={onChange}
                 />
@@ -106,7 +107,7 @@ function LoanFormFields({ loanDetails, onChange, isEditMode = false }: LoanFormF
                     id="txtEndDate"
                     name="endDate"
                     labelName="END DATE"
-                    value={loanDetails.endDate ? String(loanDetails.endDate).split("T")[0] : ""}
+                    value={formatToISTDateInput(loanDetails.endDate)}
                     type="date"
                     onChange={onChange}
                 />

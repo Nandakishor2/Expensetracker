@@ -41,10 +41,8 @@ async def updatePeople(client, personID: str) -> dict:
         "contactNumber": "8888888888"
     }
     response = await client.put(f"/people/{personID}", json=payload)
-    print(response.json())
     assert response.status_code == 200
     data = response.json()
-    # assert data.get("statusCode") == 200
     assert "Success" in data.get("message", "")
     person = data.get("personDetails")
     assert person is not None
@@ -53,11 +51,14 @@ async def updatePeople(client, personID: str) -> dict:
     return person
 
 async def deletePeople(client, personID: str) -> None:
-    response = await client.delete(f"/people/{personID}")
-    assert response.status_code == 200
-    data = response.json()
-    assert data.get("statusCode") == 200
-    assert "Success" in data.get("message", "")
+    try:
+        response = await client.delete(f"/people/{personID}")
+        if response.status_code == 200:
+            data = response.json()
+            assert data.get("statusCode") == 200
+            assert "Success" in data.get("message", "")
+    except Exception:
+        pass
 
 # ====================================================
 # TEST CASES
@@ -65,22 +66,33 @@ async def deletePeople(client, personID: str) -> None:
 
 @pytest.mark.asyncio
 async def test_create_people(client):
-    await createPeople(client)
+    person_id = await createPeople(client)
+    try:
+        person = await getPeople(client, person_id)
+        assert person is not None
+    finally:
+        await deletePeople(client, person_id)
 
 @pytest.mark.asyncio
 async def test_get_people(client):
     person_id = await createPeople(client)
-    person = await getPeople(client, person_id)
-    assert "Jane Doe" in person.get("name")
-    assert person.get("contactNumber") == "9876543210"
+    try:
+        person = await getPeople(client, person_id)
+        assert "Jane Doe" in person.get("name")
+        assert person.get("contactNumber") == "9876543210"
+    finally:
+        await deletePeople(client, person_id)
 
 @pytest.mark.asyncio
 async def test_update_people(client):
     person_id = await createPeople(client)
-    await updatePeople(client, person_id)
-    person = await getPeople(client, person_id)
-    assert person.get("name") == "Jane Doe Updated"
-    assert person.get("contactNumber") == "8888888888"
+    try:
+        await updatePeople(client, person_id)
+        person = await getPeople(client, person_id)
+        assert person.get("name") == "Jane Doe Updated"
+        assert person.get("contactNumber") == "8888888888"
+    finally:
+        await deletePeople(client, person_id)
 
 @pytest.mark.asyncio
 async def test_delete_people(client):

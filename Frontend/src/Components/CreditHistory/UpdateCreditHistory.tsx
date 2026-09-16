@@ -4,6 +4,7 @@ import type { CreditHistoryDetails } from "./Types"
 import CreditHistoryFormFields from "./CreditHistoryFormFields"
 import { updateCreditHistory } from "../../API/creditHistoryAPI"
 import { useAPIResponse } from "../../Context/APIResponse"
+import { formatToISTDateInput } from "../../Utils/dateUtils"
 
 type CreditHistoryUpdateProps = {
     existingDetails: CreditHistoryDetails
@@ -13,9 +14,9 @@ type CreditHistoryUpdateProps = {
 function UpdateCreditHistory({ existingDetails, refreshTableFunction }: CreditHistoryUpdateProps) {
     const [details, setDetails] = useState<CreditHistoryDetails>({
         ...existingDetails,
-        recievedDate: existingDetails.recievedDate ? String(existingDetails.recievedDate).split("T")[0] : "",
-        dueDate: existingDetails.dueDate ? String(existingDetails.dueDate).split("T")[0] : "",
-        dueClearedDate: existingDetails.dueClearedDate ? String(existingDetails.dueClearedDate).split("T")[0] : ""
+        recievedDate: formatToISTDateInput(existingDetails.recievedDate),
+        dueDate: formatToISTDateInput(existingDetails.dueDate),
+        dueClearedDate: formatToISTDateInput(existingDetails.dueClearedDate)
     })
     const [isSubmitting, setIsSubmitting] = useState(false)
     const { showSuccess, showFailure } = useAPIResponse()
@@ -23,9 +24,9 @@ function UpdateCreditHistory({ existingDetails, refreshTableFunction }: CreditHi
     useEffect(() => {
         setDetails({
             ...existingDetails,
-            recievedDate: existingDetails.recievedDate ? String(existingDetails.recievedDate).split("T")[0] : "",
-            dueDate: existingDetails.dueDate ? String(existingDetails.dueDate).split("T")[0] : "",
-            dueClearedDate: existingDetails.dueClearedDate ? String(existingDetails.dueClearedDate).split("T")[0] : ""
+            recievedDate: formatToISTDateInput(existingDetails.recievedDate),
+            dueDate: formatToISTDateInput(existingDetails.dueDate),
+            dueClearedDate: formatToISTDateInput(existingDetails.dueClearedDate)
         })
     }, [existingDetails])
 
@@ -62,9 +63,9 @@ function UpdateCreditHistory({ existingDetails, refreshTableFunction }: CreditHi
                 <Button type="button" variant="ghost" onClick={() => {
                     setDetails({
                         ...existingDetails,
-                        recievedDate: existingDetails.recievedDate ? String(existingDetails.recievedDate).split("T")[0] : "",
-                        dueDate: existingDetails.dueDate ? String(existingDetails.dueDate).split("T")[0] : "",
-                        dueClearedDate: existingDetails.dueClearedDate ? String(existingDetails.dueClearedDate).split("T")[0] : ""
+                        recievedDate: formatToISTDateInput(existingDetails.recievedDate),
+                        dueDate: formatToISTDateInput(existingDetails.dueDate),
+                        dueClearedDate: formatToISTDateInput(existingDetails.dueClearedDate)
                     })
                 }} className="text-sm" disabled={isSubmitting}>Reset</Button>
                 <Button type="button" variant="primary" onClick={handleUpdate} className="text-sm" disabled={isSubmitting}>

@@ -28,7 +28,7 @@ async def createIncomeSource(incomeSource:CreateIncomeSource):
     response : CreateIncomeSourceResponse = await handleCreateIncomeSource(incomeSource)
     return JSONResponse(
         status_code=response.statusCode,
-        content=response.model_dump(exclude_defaults=True,exclude_none=True,exclude_unset=True)
+        content=response.model_dump(exclude_defaults=True,exclude_none=True,exclude_unset=True,mode="json")
     )
 
 @incomeSourceRouter.put("/{incomeSourceID}")
@@ -44,6 +44,6 @@ async def deleteIncomeSource(incomeSourceID:str):
     response : DeleteIncomeSourceResponse = await handleDeleteIncomeSource(incomeSourceID)
     return JSONResponse(
         status_code=response.statusCode,
-        content=response.model_dump(exclude_defaults=True,exclude_none=True,exclude_unset=True)
+        content=response.model_dump(exclude_defaults=True,exclude_none=True,exclude_unset=True,mode="json")
     )
 

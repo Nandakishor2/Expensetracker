@@ -12,6 +12,7 @@ from API.Transactions import transactionRouter
 
 from Connections.MongoDB import getMongoDBConnection,initializeConnection,closeConnection
 from API.Loans import loanRouter
+from API.Categories import categoryRouter
 
 from typing import AsyncGenerator
 from contextlib import asynccontextmanager
@@ -60,6 +61,7 @@ def healthCheck():
 app.include_router(accountRouter)
 app.include_router(peopleRouter)
 app.include_router(loanRouter)
+app.include_router(categoryRouter)
 app.include_router(creditHistoryRouter)
 app.include_router(incomeSourceRouter)
 app.include_router(billRouter)

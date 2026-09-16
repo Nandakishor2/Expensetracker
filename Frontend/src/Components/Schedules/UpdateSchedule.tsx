@@ -4,6 +4,7 @@ import type { ScheduleDetails } from "./Types"
 import ScheduleFormFields from "./ScheduleFormFields"
 import { updateSchedule } from "../../API/schedulesAPI"
 import { useAPIResponse } from "../../Context/APIResponse"
+import { formatToISTDateInput } from "../../Utils/dateUtils"
 
 type ScheduleUpdateProps = {
     existingDetails: ScheduleDetails
@@ -13,7 +14,7 @@ type ScheduleUpdateProps = {
 function UpdateSchedule({ existingDetails, refreshTableFunction }: ScheduleUpdateProps) {
     const [details, setDetails] = useState<ScheduleDetails>({
         ...existingDetails,
-        dueDate: existingDetails.dueDate ? String(existingDetails.dueDate).split("T")[0] : ""
+        dueDate: formatToISTDateInput(existingDetails.dueDate)
     })
     const [isSubmitting, setIsSubmitting] = useState(false)
     const { showSuccess, showFailure } = useAPIResponse()
@@ -21,7 +22,7 @@ function UpdateSchedule({ existingDetails, refreshTableFunction }: ScheduleUpdat
     useEffect(() => {
         setDetails({
             ...existingDetails,
-            dueDate: existingDetails.dueDate ? String(existingDetails.dueDate).split("T")[0] : ""
+            dueDate: formatToISTDateInput(existingDetails.dueDate)
         })
     }, [existingDetails])
 
@@ -60,7 +61,7 @@ function UpdateSchedule({ existingDetails, refreshTableFunction }: ScheduleUpdat
                 <Button type="button" variant="ghost" onClick={() => {
                     setDetails({
                         ...existingDetails,
-                        dueDate: existingDetails.dueDate ? String(existingDetails.dueDate).split("T")[0] : ""
+                        dueDate: formatToISTDateInput(existingDetails.dueDate)
                     })
                 }} className="text-sm" disabled={isSubmitting}>Reset</Button>
                 <Button type="button" variant="primary" onClick={handleUpdate} className="text-sm" disabled={isSubmitting}>

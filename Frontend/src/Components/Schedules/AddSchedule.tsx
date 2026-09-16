@@ -4,6 +4,7 @@ import type { CreateSchedule } from "./Types"
 import ScheduleFormFields from "./ScheduleFormFields"
 import { createSchedule } from "../../API/schedulesAPI"
 import { useAPIResponse } from "../../Context/APIResponse"
+import { formatToISTDateInput } from "../../Utils/dateUtils"
 
 type AddScheduleProps = {
     refreshTableFunction: () => Promise<any>
@@ -13,7 +14,7 @@ function AddSchedule({ refreshTableFunction }: AddScheduleProps) {
     const defaultDetails: CreateSchedule = {
         name: "",
         description: "",
-        dueDate: new Date().toISOString().split("T")[0],
+        dueDate: formatToISTDateInput(new Date()),
         loanID: "",
         billID: "",
         incomeID: "",

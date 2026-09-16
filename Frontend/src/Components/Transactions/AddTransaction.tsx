@@ -4,6 +4,7 @@ import type { CreateTransaction } from "./Types"
 import TransactionFormFields from "./TransactionFormFields"
 import { createTransaction } from "../../API/transactionsAPI"
 import { useAPIResponse } from "../../Context/APIResponse"
+import { formatToISTDateInput } from "../../Utils/dateUtils"
 
 type AddTransactionProps = {
     refreshTableFunction: () => Promise<any>
@@ -11,9 +12,9 @@ type AddTransactionProps = {
 
 function AddTransaction({ refreshTableFunction }: AddTransactionProps) {
     const defaultDetails: CreateTransaction = {
-        category: "other",
+        category: "",
         description: "",
-        transactionDate: new Date().toISOString().split("T")[0],
+        transactionDate: formatToISTDateInput(new Date()),
         scheduleID: "",
         loanID: "",
         billID: "",

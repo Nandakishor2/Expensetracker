@@ -1,11 +1,21 @@
 from Responses.Schedules import CreateScheduleResponse, GetScheduleResponse, UpdateScheduleResponse, DeleteScheduleResponse
-from Services.Schedules import handleCreateSchedule, handleDeleteSchedule, handleGetSchedule, handleGetScheduleList, handleUpdateSchedule
+from Services.Schedules import handleCreateSchedule, handleDeleteSchedule, handleGetSchedule, handleGetScheduleList, handleUpdateSchedule,handleLoadSchedules
 from Models.Schedules import CreateSchedule, UpdateSchedule, ScheduleFilter
 from fastapi.responses import JSONResponse
 from fastapi.routing import APIRouter
 from fastapi import Depends
 
 scheduleRouter = APIRouter(prefix="/Schedules", tags=["Schedules"])
+
+
+@scheduleRouter.get("/loadSchedules")
+async def loadSchedules():
+    response = await handleLoadSchedules()
+
+    return JSONResponse(
+        status_code=200,
+        content={"message" : "Schedules loaded"}
+    )
 
 @scheduleRouter.get("/")
 async def getScheduleList(filters: ScheduleFilter = Depends()):

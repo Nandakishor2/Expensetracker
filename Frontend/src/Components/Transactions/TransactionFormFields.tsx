@@ -6,10 +6,13 @@ import { getSchedules } from "../../API/schedulesAPI"
 import { getLoanDetails } from "../../API/LoansAPI"
 import { getBills } from "../../API/billsAPI"
 import { getIncomeSources } from "../../API/incomeSourceAPI"
+import { getCategoryDetails } from "../../API/categoryAPI"
 import type { ScheduleDetails } from "../Schedules/Types"
 import type { loanDetails } from "../Loans/Types"
 import type { BillDetails } from "../Bills/Types"
 import type { IncomeSourceDetails } from "../IncomeSource/Types"
+import type { CategoryDetails } from "../Categories/Types"
+import { formatToISTDateInput } from "../../Utils/dateUtils"
 
 type TransactionFormFieldsProps = {
     transactionDetails: Partial<TransactionDetails>
@@ -21,6 +24,7 @@ function TransactionFormFields({ transactionDetails, onChange }: TransactionForm
     const [loans, setLoans] = useState<loanDetails[]>([])
     const [bills, setBills] = useState<BillDetails[]>([])
     const [incomes, setIncomes] = useState<IncomeSourceDetails[]>([])
+    const [categories, setCategories] = useState<CategoryDetails[]>([])
 
     useEffect(() => {
         async function fetchReferences() {
@@ -36,6 +40,9 @@ function TransactionFormFields({ transactionDetails, onChange }: TransactionForm
 
                 const incomeData = await getIncomeSources()
                 setIncomes(incomeData.incomeSourceList || [])
+
+                const categoryData = await getCategoryDetails({ activeStatus: true })
+                setCategories(categoryData.categoryList || [])
             } catch (err) {
                 console.error("Failed to fetch references for transaction form", err)
             }
@@ -63,6 +70,11 @@ function TransactionFormFields({ transactionDetails, onChange }: TransactionForm
         incomeOptions[i.incomeID] = i.sourceName
     })
 
+    const categoryOptions: Record<string, string> = { "": categories.length > 0 ? "Select Category" : "No categories found (create in Categories tab)" }
+    categories.forEach(c => {
+        categoryOptions[c.categoryName] = c.categoryName
+    })
+
     return (
         <>
             {/* Row 1 */}
@@ -71,14 +83,8 @@ function TransactionFormFields({ transactionDetails, onChange }: TransactionForm
                     id="drpCategory"
                     name="category"
                     labelName="CATEGORY"
-                    value={transactionDetails.category || "other"}
-                    dropdownItems={{
-                        "food": "Food",
-                        "bills": "Bills",
-                        "loans": "Loans",
-                        "transfer": "Transfer",
-                        "other": "Other"
-                    }}
+                    value={transactionDetails.category || ""}
+                    dropdownItems={categoryOptions}
                     onChange={onChange}
                 />
             </div>
@@ -97,7 +103,7 @@ function TransactionFormFields({ transactionDetails, onChange }: TransactionForm
                     id="txtTransactionDate"
                     name="transactionDate"
                     labelName="TRANSACTION DATE"
-                    value={transactionDetails.transactionDate ? String(transactionDetails.transactionDate).split("T")[0] : ""}
+                    value={formatToISTDateInput(transactionDetails.transactionDate)}
                     type="date"
                     onChange={onChange}
                 />

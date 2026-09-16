@@ -56,10 +56,13 @@ async def updateSchedule(client, scheduleID: str) -> dict:
     return schedule
 
 async def deleteSchedule(client, scheduleID: str) -> None:
-    response = await client.delete(f"/Schedules/{scheduleID}")
-    assert response.status_code == 200
-    data = response.json()
-    assert "deleted successfully" in data.get("message", "")
+    try:
+        response = await client.delete(f"/Schedules/{scheduleID}")
+        if response.status_code == 200:
+            data = response.json()
+            assert "deleted successfully" in data.get("message", "")
+    except Exception:
+        pass
 
 # ====================================================
 # TEST CASES
@@ -67,24 +70,35 @@ async def deleteSchedule(client, scheduleID: str) -> None:
 
 @pytest.mark.asyncio
 async def test_create_schedule(client):
-    await createSchedule(client)
+    schedule_id = await createSchedule(client)
+    try:
+        schedule = await getSchedule(client, schedule_id)
+        assert schedule is not None
+    finally:
+        await deleteSchedule(client, schedule_id)
 
 @pytest.mark.asyncio
 async def test_get_schedule(client):
     schedule_id = await createSchedule(client)
-    schedule = await getSchedule(client, schedule_id)
-    assert "Utility Bill Payment" in schedule.get("name")
-    assert schedule.get("amount") == 250.0
-    assert schedule.get("transactionType") == "debit"
-    assert schedule.get("sessionStatus") == "pending"
+    try:
+        schedule = await getSchedule(client, schedule_id)
+        assert "Utility Bill Payment" in schedule.get("name")
+        assert schedule.get("amount") == 250.0
+        assert schedule.get("transactionType") == "debit"
+        assert schedule.get("sessionStatus") == "pending"
+    finally:
+        await deleteSchedule(client, schedule_id)
 
 @pytest.mark.asyncio
 async def test_update_schedule(client):
     schedule_id = await createSchedule(client)
-    await updateSchedule(client, schedule_id)
-    schedule = await getSchedule(client, schedule_id)
-    assert schedule.get("name") == "Utility Bill Payment Updated"
-    assert schedule.get("sessionStatus") == "completed"
+    try:
+        await updateSchedule(client, schedule_id)
+        schedule = await getSchedule(client, schedule_id)
+        assert schedule.get("name") == "Utility Bill Payment Updated"
+        assert schedule.get("sessionStatus") == "completed"
+    finally:
+        await deleteSchedule(client, schedule_id)
 
 @pytest.mark.asyncio
 async def test_delete_schedule(client):

@@ -4,6 +4,7 @@ import type { loanDetails } from "./Types"
 import LoanFormFields from "./LoanFormFields"
 import { updateLoanDetails } from "../../API/LoansAPI"
 import { useAPIResponse } from "../../Context/APIResponse"
+import { formatToISTDateInput } from "../../Utils/dateUtils"
 
 type LoanUpdateProps = {
     existingLoanDetails: loanDetails
@@ -13,9 +14,9 @@ type LoanUpdateProps = {
 function UpdateLoan({ existingLoanDetails, refreshTableFunction }: LoanUpdateProps) {
     const [loanDetails, setLoanDetails] = useState<loanDetails>({
         ...existingLoanDetails,
-        // Ensure dates are string formatted for HTML date inputs
-        startDate: existingLoanDetails.startDate ? String(existingLoanDetails.startDate).split("T")[0] : "",
-        endDate: existingLoanDetails.endDate ? String(existingLoanDetails.endDate).split("T")[0] : ""
+        // Ensure dates are string formatted for HTML date inputs in IST
+        startDate: formatToISTDateInput(existingLoanDetails.startDate),
+        endDate: formatToISTDateInput(existingLoanDetails.endDate)
     })
     const [isSubmitting, setIsSubmitting] = useState(false)
     const { showSuccess, showFailure } = useAPIResponse()
@@ -23,8 +24,8 @@ function UpdateLoan({ existingLoanDetails, refreshTableFunction }: LoanUpdatePro
     useEffect(() => {
         setLoanDetails({
             ...existingLoanDetails,
-            startDate: existingLoanDetails.startDate ? String(existingLoanDetails.startDate).split("T")[0] : "",
-            endDate: existingLoanDetails.endDate ? String(existingLoanDetails.endDate).split("T")[0] : ""
+            startDate: formatToISTDateInput(existingLoanDetails.startDate),
+            endDate: formatToISTDateInput(existingLoanDetails.endDate)
         })
     }, [existingLoanDetails])
 
@@ -65,8 +66,8 @@ function UpdateLoan({ existingLoanDetails, refreshTableFunction }: LoanUpdatePro
                 <Button type="button" variant="ghost" onClick={() => {
                     setLoanDetails({
                         ...existingLoanDetails,
-                        startDate: existingLoanDetails.startDate ? String(existingLoanDetails.startDate).split("T")[0] : "",
-                        endDate: existingLoanDetails.endDate ? String(existingLoanDetails.endDate).split("T")[0] : ""
+                        startDate: formatToISTDateInput(existingLoanDetails.startDate),
+                        endDate: formatToISTDateInput(existingLoanDetails.endDate)
                     })
                 }} className="text-sm" disabled={isSubmitting}>Reset</Button>
                 <Button type="button" variant="primary" onClick={funcUpdateLoanDetails} className="text-sm" disabled={isSubmitting}>

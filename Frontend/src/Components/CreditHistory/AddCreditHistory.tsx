@@ -4,6 +4,7 @@ import type { CreateCreditHistory } from "./Types"
 import CreditHistoryFormFields from "./CreditHistoryFormFields"
 import { createCreditHistory } from "../../API/creditHistoryAPI"
 import { useAPIResponse } from "../../Context/APIResponse"
+import { formatToISTDateInput } from "../../Utils/dateUtils"
 
 type AddCreditHistoryProps = {
     refreshTableFunction: () => Promise<any>
@@ -15,8 +16,8 @@ function AddCreditHistory({ refreshTableFunction }: AddCreditHistoryProps) {
         purpose: "",
         amount: 0,
         creditPaymentMode: "",
-        recievedDate: new Date().toISOString().split("T")[0],
-        dueDate: new Date().toISOString().split("T")[0],
+        recievedDate: formatToISTDateInput(new Date()),
+        dueDate: formatToISTDateInput(new Date()),
         dueClearedDate: "",
         repaymentMode: "",
         dueCleared: false
