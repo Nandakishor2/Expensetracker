@@ -9,7 +9,7 @@ import certifi
 import logging
 from urllib.parse import quote_plus
 import asyncio
-from pymongo.errors import ServerSelectionTimeoutError,ConnectionFailure
+from pymongo.errors import ServerSelectionTimeoutError,ConnectionFailure,BulkWriteError
 from Exceptions.pymongo import DatabaseServerSelectionTimeoutException,DatabaseConnectionException
 load_dotenv()
 
@@ -25,8 +25,7 @@ mongoDB = None
 mongoClient = None
 async def initializeConnection():
     try:
-
-        global mongoClient,mongoDB
+        global mongoClient, mongoDB
 
         mongoDBClient = AsyncMongoClient(
             url,
@@ -38,13 +37,20 @@ async def initializeConnection():
         mongoDB = mongoDBClient["ExpenseTracker"]
         await mongoDBClient.admin.command("ping")
 
-        
         # Ensure indexes are created asynchronously
-        await mongoDB["Accounts"].create_index(["accountID"],unique = True)
-        await mongoDB["People"].create_index(["personID"],unique = True)
-        await mongoDB["Loans"].create_index(["loanID"],unique = True)
-        await mongoDB["Categories"].create_index(["categoryID"],unique = True)
-        await mongoDB["IncomeSource"].create_index(["incomeID"],unique = True)
+        await mongoDB["Accounts"].create_index(["accountID"], unique=True)
+        await mongoDB["People"].create_index(["personID"], unique=True)
+        await mongoDB["Loans"].create_index(["loanID"], unique=True)
+        await mongoDB["Categories"].create_index(["categoryID"], unique=True)
+        try:
+            await mongoDB["Categories"].create_index(["key"], unique=True, sparse=True)
+        except Exception as idx_err:
+            logging.warning(f"Could not create unique index on Categories.key: {idx_err}")
+        await mongoDB["IncomeSource"].create_index(["incomeID"], unique=True)
+        await mongoDB["Schedules"].create_index(["scheduleID"], unique=True)
+        await mongoDB["Schedules"].create_index(["categoryKey"])
+        await mongoDB["Transactions"].create_index(["categoryKey"])
+        await mongoDB["Transactions"].create_index(["scheduleID"])
         print("MongoDB Connection Successful.")
 
     except ServerSelectionTimeoutError as e:
@@ -58,6 +64,7 @@ async def initializeConnection():
             "MongoDB Connection Failed."
         ) from e
 
+    
     except Exception as e:
         logging.exception("MongoDB Connection Failed")
         raise DatabaseConnectionException(

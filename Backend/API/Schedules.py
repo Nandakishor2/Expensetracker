@@ -1,6 +1,6 @@
-from Responses.Schedules import CreateScheduleResponse, GetScheduleResponse, UpdateScheduleResponse, DeleteScheduleResponse
-from Services.Schedules import handleCreateSchedule, handleDeleteSchedule, handleGetSchedule, handleGetScheduleList, handleUpdateSchedule,handleLoadSchedules
-from Models.Schedules import CreateSchedule, UpdateSchedule, ScheduleFilter
+from Responses.Schedules import CreateScheduleResponse, GetScheduleResponse, UpdateScheduleResponse, DeleteScheduleResponse,BaseResponse
+from Services.Schedules import handleCreateSchedule, handleDeleteSchedule, handleGetSchedule, handleGetScheduleList, handleUpdateSchedule,handleLoadSchedules,handleUpdateScheduleStatus
+from Models.Schedules import CreateSchedule, UpdateSchedule, ScheduleFilter , UpdateScheduleStatus
 from fastapi.responses import JSONResponse
 from fastapi.routing import APIRouter
 from fastapi import Depends
@@ -10,11 +10,11 @@ scheduleRouter = APIRouter(prefix="/Schedules", tags=["Schedules"])
 
 @scheduleRouter.get("/loadSchedules")
 async def loadSchedules():
-    response = await handleLoadSchedules()
+    response : GetScheduleResponse = await handleLoadSchedules()
 
     return JSONResponse(
-        status_code=200,
-        content={"message" : "Schedules loaded"}
+        status_code=response.statusCode,
+        content=response.model_dump(exclude_none=True,exclude_unset=True,mode="json")
     )
 
 @scheduleRouter.get("/")
@@ -52,6 +52,14 @@ async def updateSchedule(scheduleID:str,schedule:UpdateSchedule):
 @scheduleRouter.delete("/{scheduleID}")
 async def deleteSchedule(scheduleID:str):
     response : DeleteScheduleResponse = await handleDeleteSchedule(scheduleID)
+    return JSONResponse(
+        status_code=response.statusCode,
+        content=response.model_dump(exclude_none=True,exclude_unset=True,mode="json")
+    )
+
+@scheduleRouter.patch("/update-schedule-status")
+async def completeSchedule(request : UpdateScheduleStatus):
+    response : UpdateScheduleResponse = await handleUpdateScheduleStatus(request)
     return JSONResponse(
         status_code=response.statusCode,
         content=response.model_dump(exclude_none=True,exclude_unset=True,mode="json")

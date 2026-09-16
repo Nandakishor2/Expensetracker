@@ -10,6 +10,8 @@ class TransactionType(str, Enum):
 
 class TransactionBase(BaseModel):   
     category : str = Field(..., description="Name or ID of the category")
+    categoryKey : Optional[str] = Field(None, description="Stable category key e.g. ELECTRICITY, SALARY")
+    categoryId : Optional[str] = Field(None, description="Category UUID")
     description : str = Field(..., description="Short explanation for the transaction")
     transactionDate : datetime = Field(default_factory= lambda : datetime.now(timezone.utc), description="Date when transaction were carried out")
     scheduleID : Optional[str] = Field(None, description="Duedate when the schedule is",min_length=1)
@@ -27,7 +29,7 @@ class TransactionBase(BaseModel):
     @model_validator(mode="after")
     def validateSource(self):
 
-        if self.scheduleID or self.loanID or self.billID or self.incomeID or self.category:
+        if self.scheduleID or self.loanID or self.billID or self.incomeID or self.category or self.categoryKey:
             pass
         else:
             raise ValueError("The transaction should be backed by at least one of these: Category, Loan, Bill, Income, Schedule")
@@ -38,6 +40,8 @@ class Transaction(TransactionBase):
 
 class UpdateTransaction(BaseModel):
     category : Optional[str] = Field(None, description="Name or ID of the category")
+    categoryKey : Optional[str] = Field(None, description="Stable category key")
+    categoryId : Optional[str] = Field(None, description="Category UUID")
     description : Optional[str] = Field(None, description="Short explanation for the transaction")
     transactionDate : Optional[datetime] = Field(None, description="Date when transaction were carried out")
     scheduleID : Optional[str] = Field(None, description="Duedate when the schedule is")
@@ -54,6 +58,7 @@ class UpdateTransaction(BaseModel):
 
 class TransactionFilter(BaseModel):
     category: Optional[str] = None
+    categoryKey: Optional[str] = None
     transactionType: Optional[TransactionType] = None
     transactionDateFrom: Optional[datetime] = None
     transactionDateTo: Optional[datetime] = None

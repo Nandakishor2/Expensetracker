@@ -15,6 +15,8 @@ class Loans(BaseModel):
     rateOfIntrest : float = Field(..., description="Rate of Intrest offered by the loan")
     emiAmount : float = Field(..., description="EMI Amount payable")
     activeStatus : bool = Field(..., description="Loan Status")
+    categoryKey : Optional[str] = Field(None, description="Stable category key")
+    categoryId : Optional[str] = Field(None, description="Category UUID")
 
     @field_validator("startDate", "endDate", mode="after", check_fields=False)
     @classmethod
@@ -30,6 +32,8 @@ class UpdateLoan(BaseModel):
     emiDate : Optional[int] = Field(None, description="EMI Due Date")
     rateOfIntrest : Optional[float] = Field(None, description="Rate of Intrest offered by the loan")
     emiAmount : Optional[float] = Field(None, description="EMI Amount payable")
+    categoryKey : Optional[str] = Field(None, description="Stable category key")
+    categoryId : Optional[str] = Field(None, description="Category UUID")
 
     @field_validator("startDate", mode="after", check_fields=False)
     @classmethod

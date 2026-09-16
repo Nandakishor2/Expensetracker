@@ -45,6 +45,25 @@ async def findCategoryDetails(categoryID: str) -> dict:
         logging.exception("Issue while finding category Details")
         raise DatabaseReadException(message="Issue while finding category Details")
 
+async def findCategoryByKey(key: str) -> dict:
+    try:
+        mongoDB = getMongoDBConnection()
+        categoryDetails: dict | None = await mongoDB["Categories"].find_one(
+            {"key": key.upper()}
+        )
+
+        if categoryDetails is None:
+            raise ResourceNotFoundException(message="Category Not Found")
+
+        return categoryDetails
+
+    except ResourceNotFoundException:
+        logging.warning(f"Could not find category details for key: {key}")
+        raise
+    except Exception as e:
+        logging.exception("Issue while finding category details by key")
+        raise DatabaseReadException(message="Issue while finding category details by key")
+
 async def getAllCategoryDetails(filters: Optional[CategoryFilter] = None) -> list[dict]:
     try:
         mongoDB = getMongoDBConnection()
@@ -54,6 +73,10 @@ async def getAllCategoryDetails(filters: Optional[CategoryFilter] = None) -> lis
                 query["activeStatus"] = filters.activeStatus
             if filters.categoryName:
                 query["categoryName"] = {"$regex": filters.categoryName, "$options": "i"}
+            if filters.key:
+                query["key"] = filters.key.upper()
+            if filters.type:
+                query["type"] = {"$regex": f"^{filters.type}$", "$options": "i"}
 
         categoryDetailsList = await mongoDB["Categories"].find(query).to_list(length=None)
 

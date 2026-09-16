@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends
 from fastapi.responses import JSONResponse
 from Responses.Categories import GetCategoryDetailsResponse, CreateNewCategoryResponse, UpdateCategoryDetailsResponse, DeleteCategoryDetailsResponse
-from Services.Categories import handleGetAllCategories, handleCreateCategoryDetails, handleDeleteCategoryDetails, handleGetCategoryDetails, handleUpdateCategoryDetails
+from Services.Categories import handleGetAllCategories, handleCreateCategoryDetails, handleDeleteCategoryDetails, handleGetCategoryDetails, handleUpdateCategoryDetails, handleGetCategoryByKey
 from Models.Categories import Category, CreateCategory, UpdateCategory, CategoryFilter
 
 categoryRouter = APIRouter(prefix="/categories", tags=["Categories"])
@@ -9,6 +9,14 @@ categoryRouter = APIRouter(prefix="/categories", tags=["Categories"])
 @categoryRouter.get("/")
 async def getCategoryDetails(filters: CategoryFilter = Depends()):
     response: GetCategoryDetailsResponse = await handleGetAllCategories(filters)
+    return JSONResponse(
+        status_code=response.statusCode,
+        content=response.model_dump(exclude_unset=True, exclude_none=True, mode="json"),
+    )
+
+@categoryRouter.get("/by-key/{key}")
+async def getCategoryByKey(key: str):
+    response: GetCategoryDetailsResponse = await handleGetCategoryByKey(key)
     return JSONResponse(
         status_code=response.statusCode,
         content=response.model_dump(exclude_unset=True, exclude_none=True, mode="json"),

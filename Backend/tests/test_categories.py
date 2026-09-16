@@ -6,8 +6,11 @@ import uuid
 # ====================================================
 
 async def createCategory(client) -> str:
+    key_val = f"FOOD_TEST_{uuid.uuid4().hex[:4].upper()}"
     payload = {
+        "key": key_val,
         "categoryName": f"Food & Dining {uuid.uuid4().hex[:4]}",
+        "type": "EXPENSE",
         "description": "Daily food, groceries, and dining expenses",
         "activeStatus": True
     }
@@ -72,6 +75,7 @@ async def test_create_category(client):
     try:
         category = await getCategory(client, category_id)
         assert category is not None
+        assert category.get("key") is not None
     finally:
         await deleteCategory(client, category_id)
 
@@ -83,6 +87,19 @@ async def test_get_category(client):
         assert "Food & Dining" in category.get("categoryName")
         assert category.get("description") == "Daily food, groceries, and dining expenses"
         assert category.get("activeStatus") is True
+    finally:
+        await deleteCategory(client, category_id)
+
+@pytest.mark.asyncio
+async def test_get_category_by_key(client):
+    category_id = await createCategory(client)
+    try:
+        category = await getCategory(client, category_id)
+        key = category.get("key")
+        res = await client.get(f"/categories/by-key/{key}")
+        assert res.status_code == 200
+        data = res.json()
+        assert data.get("categoryDetails", {}).get("key") == key
     finally:
         await deleteCategory(client, category_id)
 

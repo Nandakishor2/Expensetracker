@@ -1,0 +1,36 @@
+{
+    "writeErrors": [
+        {
+            "index": 0,
+            "code": 11000,
+            "errmsg": "E11000 duplicate key error collection: ExpenseTracker.Schedules index: scheduleID_1 dup key: { scheduleID: "September-2026-SLICE-001"
+        }", "keyPattern": {"scheduleID": 1
+    },
+    "keyValue": {
+        "scheduleID": "September-2026-SLICE-001"
+    },
+    "op": {
+        "createdDate": "2026-09-16T13: 38: 39.563477Z",
+        "updatedDate": None,
+        "name": "Slice",
+        "description": "Returning Advance to Shilpa",
+        "dueDate": "2026-09-05T00: 00: 00",
+        "loanID": "SLICE-001",
+        "billID": None,
+        "incomeID": None,
+        "transactionType": "debit",
+        "amount": 2359.0,
+        "sessionStatus": "pending",
+        "scheduleID": "September-2026-SLICE-001",
+        "_id": ObjectId('6aaa9bdf12111dbca44db9aa')
+    }
+}
+],
+"writeConcernErrors": [],
+"nInserted": 0,
+"nUpserted": 0,
+"nMatched": 0,
+"nModified": 0,
+"nRemoved": 0,
+"upserted": []
+}

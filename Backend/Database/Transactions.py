@@ -112,3 +112,18 @@ async def deleteTransaction(transactionID : str) -> bool:
     except Exception as e:
         logging.exception("Failed to delete transaction")
         raise DatabaseDeleteException("Error in deleting transaction")
+
+
+async def createMultipleTransaction(transactions : list[TransactionSchema]) -> bool:
+    try:
+        mongoDB = getMongoDBConnection()
+        result = await mongoDB["Transactions"].insert_many(transactions)
+        if result.acknowledged:
+            return True
+        raise DatabaseWriteException("Failed to create multiple transactions")
+    except DatabaseWriteException:
+        logging.exception("Failed to create multiple transactions")
+        raise
+    except Exception as e:
+        logging.exception("Failed to create multiple transactions")
+        raise DatabaseWriteException("Error in creating multiple transactions")

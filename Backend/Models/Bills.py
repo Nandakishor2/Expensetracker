@@ -6,6 +6,8 @@ class BillBase(BaseModel):
     description:str = Field(...,description="The Description of the bill.")
     dueDate:int = Field(...,description="The Due Date of the bill.")
     isActive:bool = Field(True,description="Whether the bill is currently active")
+    categoryKey:Optional[str] = Field(None,description="Stable category key")
+    categoryId:Optional[str] = Field(None,description="Category UUID")
 
 class Bill(BillBase):
     billID : str = Field(...,description="Billing Identifier")
@@ -18,6 +20,8 @@ class UpdateBills(BillBase):
     description:Optional[str] = Field(None,description="The Description of the bill.")
     dueDate:Optional[int] = Field(None,description="The Due Date of the bill.")
     isActive:Optional[bool] = Field(None,description="Whether the bill is currently active")
+    categoryKey:Optional[str] = Field(None,description="Stable category key")
+    categoryId:Optional[str] = Field(None,description="Category UUID")
 
 class BillFilter(BaseModel):
     isActive: Optional[bool] = None
