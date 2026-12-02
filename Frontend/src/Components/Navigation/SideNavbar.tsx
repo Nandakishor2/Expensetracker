@@ -1,63 +1,57 @@
-import NavItem from "./NavItem"
+import NavItem from "./NavItem";
 import { BsBank } from "react-icons/bs";
-import { LuIndianRupee } from "react-icons/lu";
-import { TbTransactionRupee } from "react-icons/tb";
+import { FaCreditCard } from "react-icons/fa";
 import { FaHandHoldingDollar } from "react-icons/fa6";
-import { GiPayMoney } from "react-icons/gi";
-import { FaPeopleGroup } from "react-icons/fa6";
-import { FaFileInvoiceDollar, FaCalendarAlt } from "react-icons/fa";
-import { BiCategory } from "react-icons/bi";
+import { LuTrendingUp, LuWallet } from "react-icons/lu";
+import { MdApps, MdDashboard } from "react-icons/md";
+import { TbTransactionRupee } from "react-icons/tb";
 import { Link } from "react-router-dom";
+
 function SideNavbar() {
     return (
         <ul>
             <li>
-                <Link to="/accounts">
-                    <NavItem Icon={BsBank} name="Accounts" onClick={() => { }} />
+                <Link to="/">
+                    <NavItem Icon={MdDashboard} name="Dashboard" onClick={() => {}} />
                 </Link>
             </li>
             <li>
-                <Link to="/income">
-                    <NavItem Icon={LuIndianRupee} name="Income" onClick={() => { }} />
+                <Link to="/financial-sources">
+                    <NavItem Icon={LuWallet} name="Financial Sources" onClick={() => {}} />
+                </Link>
+            </li>
+            <li>
+                <Link to="/accounts">
+                    <NavItem Icon={BsBank} name="Accounts" onClick={() => {}} />
+                </Link>
+            </li>
+            <li>
+                <Link to="/credit-cards">
+                    <NavItem Icon={FaCreditCard} name="Credit Cards" onClick={() => {}} />
                 </Link>
             </li>
             <li>
                 <Link to="/loans">
-                    <NavItem Icon={FaHandHoldingDollar} name="Loans" onClick={() => { }} />
+                    <NavItem Icon={FaHandHoldingDollar} name="Loans" onClick={() => {}} />
                 </Link>
             </li>
             <li>
-                <Link to="/debts">
-                    <NavItem Icon={GiPayMoney} name="Debts" onClick={() => { }} />
-                </Link>
-            </li>
-            <li>
-                <Link to="/people">
-                    <NavItem Icon={FaPeopleGroup} name="People" onClick={() => { }} />
+                <Link to="/applications">
+                    <NavItem Icon={MdApps} name="Applications" onClick={() => {}} />
                 </Link>
             </li>
             <li>
                 <Link to="/transactions">
-                    <NavItem Icon={TbTransactionRupee} name="Transactions" onClick={() => { }} />
+                    <NavItem Icon={TbTransactionRupee} name="Transactions" onClick={() => {}} />
                 </Link>
             </li>
             <li>
-                <Link to="/bills">
-                    <NavItem Icon={FaFileInvoiceDollar} name="Bills" onClick={() => { }} />
-                </Link>
-            </li>
-            <li>
-                <Link to="/categories">
-                    <NavItem Icon={BiCategory} name="Categories" onClick={() => { }} />
-                </Link>
-            </li>
-            <li>
-                <Link to="/schedules">
-                    <NavItem Icon={FaCalendarAlt} name="Schedules" onClick={() => { }} />
+                <Link to="/investments">
+                    <NavItem Icon={LuTrendingUp} name="Investments" onClick={() => {}} />
                 </Link>
             </li>
         </ul>
-    )
+    );
 }
 
-export default SideNavbar
+export default SideNavbar;

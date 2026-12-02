@@ -1,61 +1,73 @@
-import type { ChangeEvent } from "react"
-import type { AccountDetails } from "./Types"
-import SelectGroup from "../Forms/SelectGroup"
-import TextGroup from "../Forms/TextGroup"
-type accountFormData = {
-    accountDetails: AccountDetails
-    onChange: (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => void
-}
+import type { ChangeEvent } from "react";
+import SelectGroup from "../Forms/SelectGroup";
+import TextGroup from "../Forms/TextGroup";
+import type { CreateAccount } from "./Types";
+import { useFinancialSourceOptions } from "../../Utils/useFinancialSourceOptions";
 
-function AccountFormFields({ accountDetails, onChange }: accountFormData) {
+type AccountFormFieldsProps = {
+    accountDetails: CreateAccount;
+    onChange: (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => void;
+};
+
+function AccountFormFields({ accountDetails, onChange }: AccountFormFieldsProps) {
+    const { financialSourceOptions } = useFinancialSourceOptions();
+
     return (
         <>
-            {/* Row 1 */}
             <div className="sm:col-span-4">
-                <TextGroup id="txtBankName"
+                <TextGroup
+                    id="txtBankName"
                     name="bankName"
                     labelName="BANK NAME"
                     value={accountDetails.bankName}
                     placeholder="Please provide your bank name"
-                    onChange={onChange} />
+                    onChange={onChange}
+                />
             </div>
             <div className="sm:col-span-4">
-                <TextGroup id="txtIfsc"
+                <TextGroup
+                    id="txtIfsc"
                     name="ifscCode"
                     labelName="IFSC CODE"
                     value={accountDetails.ifscCode}
-                    placeholder="Please provide your ifsc code"
-                    onChange={onChange} />
+                    placeholder="Please provide your IFSC code"
+                    onChange={onChange}
+                />
             </div>
             <div className="sm:col-span-4">
-                <SelectGroup id="drpAccountType"
-                    name="accountType"
-                    labelName="ACCOUNT TYPE"
-                    value={accountDetails.accountType}
-                    dropdownItems={{ "": "Select Account", "savings": "Savings", "current": "Current" }}
-                    onChange={onChange} />
+                <SelectGroup
+                    id="drpFinancialSourceId"
+                    name="financial_source_id"
+                    labelName="FINANCIAL SOURCE"
+                    value={accountDetails.financial_source_id}
+                    dropdownItems={financialSourceOptions}
+                    onChange={onChange}
+                />
             </div>
-            {/* Row 2 */}
             <div className="sm:col-span-4">
-                <TextGroup id="txtAccountNumber"
-                    name="accountID"
+                <TextGroup
+                    id="txtAccountNumber"
+                    name="account_number"
                     labelName="ACCOUNT NUMBER"
-                    value={String(accountDetails.accountID)}
+                    value={accountDetails.account_number}
                     placeholder="Please provide your account number"
-                    onChange={onChange} />
+                    onChange={onChange}
+                />
             </div>
             <div className="sm:col-span-4">
-                <TextGroup id="txtClosingBalance"
+                <TextGroup
+                    id="txtClosingBalance"
                     name="closingBalance"
                     labelName="CLOSING BALANCE"
                     value={String(accountDetails.closingBalance)}
                     placeholder="Please provide your closing balance"
                     type="number"
-                    onChange={onChange} />
+                    onChange={onChange}
+                />
             </div>
             <div className="sm:col-span-4"></div>
         </>
-    )
+    );
 }
 
-export default AccountFormFields
+export default AccountFormFields;

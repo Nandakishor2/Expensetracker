@@ -1,101 +1,109 @@
-import Text from "../UI/Text"
 import { FaEdit } from "react-icons/fa";
 import { MdDeleteForever } from "react-icons/md";
+import Text from "../UI/Text";
 import type { TransactionDetails } from "./Types";
-import { formatToISTDateOnly } from "../../Utils/dateUtils";
+import { formatToIST } from "../../Utils/dateUtils";
 
-type transactionListType = {
-    transactionList: TransactionDetails[]
-    onEditTransaction: (selected: TransactionDetails) => void
-    onDeleteTransaction: (transactionID: string) => void
-}
+type ListTransactionsProps = {
+    transactions: TransactionDetails[];
+    financialSourcesMap?: Record<string, string>;
+    applicationsMap?: Record<string, string>;
+    onEditTransaction: (selected: TransactionDetails) => void;
+    onDeleteTransaction: (transactionId: string) => void;
+};
 
-function ListTransactions({ transactionList, onEditTransaction, onDeleteTransaction }: transactionListType) {
+function ListTransactions({
+    transactions,
+    financialSourcesMap = {},
+    applicationsMap = {},
+    onEditTransaction,
+    onDeleteTransaction,
+}: ListTransactionsProps) {
     return (
-        <>
-            <table className="w-full border-b border-white/10 pb-3">
-                <thead className="px-4 py-3 whitespace-nowrap text-left">
-                    <tr>
-                        <th className="px-4 py-3 whitespace-nowrap text-left"><Text color="primary" size="label">Category</Text></th>
-                        <th className="px-4 py-3 whitespace-nowrap text-left"><Text color="primary" size="label">Description</Text></th>
-                        <th className="px-4 py-3 whitespace-nowrap text-left"><Text color="primary" size="label">Date</Text></th>
-                        <th className="px-4 py-3 whitespace-nowrap text-left"><Text color="primary" size="label">Type</Text></th>
-                        <th className="px-4 py-3 whitespace-nowrap text-left"><Text color="primary" size="label">Amount</Text></th>
-                        <th className="px-4 py-3 whitespace-nowrap text-left"><Text color="primary" size="label">Ref Schedule</Text></th>
-                        <th className="px-4 py-3 whitespace-nowrap text-left"><Text color="primary" size="label">Ref Loan</Text></th>
-                        <th className="px-4 py-3 whitespace-nowrap text-left"><Text color="primary" size="label">Ref Bill</Text></th>
-                        <th className="px-4 py-3 whitespace-nowrap text-left"><Text color="primary" size="label">Ref Income</Text></th>
-                        <th className="px-4 py-3 whitespace-nowrap text-left"><Text color="primary" size="label">Actions</Text></th>
+        <table className="w-full border-b border-white/10 pb-3">
+            <thead className="px-4 py-3 whitespace-nowrap text-left">
+                <tr>
+                    <th className="px-4 py-3 whitespace-nowrap text-left">
+                        <Text color="primary" size="label">Transaction Type</Text>
+                    </th>
+                    <th className="px-4 py-3 whitespace-nowrap text-left">
+                        <Text color="primary" size="label">Transaction Amount</Text>
+                    </th>
+                    <th className="px-4 py-3 whitespace-nowrap text-left">
+                        <Text color="primary" size="label">Financial Source</Text>
+                    </th>
+                    <th className="px-4 py-3 whitespace-nowrap text-left">
+                        <Text color="primary" size="label">Application</Text>
+                    </th>
+                    <th className="px-4 py-3 whitespace-nowrap text-left">
+                        <Text color="primary" size="label">Created At</Text>
+                    </th>
+                    <th className="px-4 py-3 whitespace-nowrap text-left">
+                        <Text color="primary" size="label">Updated At</Text>
+                    </th>
+                    <th className="px-4 py-3 whitespace-nowrap text-left">
+                        <Text color="primary" size="label">Actions</Text>
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                {transactions.length > 0 ? (
+                    transactions.map((row) => (
+                        <tr key={row.id}>
+                            <td className="px-4 py-3 whitespace-nowrap text-left">
+                                <Text color="primary" size="label">{row.transaction_type}</Text>
+                            </td>
+                            <td className="px-4 py-3 whitespace-nowrap text-left">
+                                <Text color="primary" size="label">{row.transaction_amount}</Text>
+                            </td>
+                            <td className="px-4 py-3 whitespace-nowrap text-left">
+                                <Text color="primary" size="label">
+                                    {financialSourcesMap[row.financial_source_id] || row.financial_source_id}
+                                </Text>
+                            </td>
+                            <td className="px-4 py-3 whitespace-nowrap text-left">
+                                <Text color="primary" size="label">
+                                    {applicationsMap[row.application_id] || row.application_id}
+                                </Text>
+                            </td>
+                            <td className="px-4 py-3 whitespace-nowrap text-left">
+                                <Text color="primary" size="label">{formatToIST(row.created_at)}</Text>
+                            </td>
+                            <td className="px-4 py-3 whitespace-nowrap text-left">
+                                <Text color="primary" size="label">{formatToIST(row.updated_at)}</Text>
+                            </td>
+                            <td className="flex gap-4 pt-4 pb-4 px-4">
+                                <button
+                                    type="button"
+                                    onClick={() => onEditTransaction(row)}
+                                    aria-label={`Edit ${row.transaction_type}`}
+                                    className="text-green-500 hover:text-green-400 cursor-pointer"
+                                >
+                                    <FaEdit className="text-xl" />
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => onDeleteTransaction(row.id)}
+                                    aria-label={`Delete ${row.transaction_type}`}
+                                    className="text-red-500 hover:text-red-400 cursor-pointer"
+                                >
+                                    <MdDeleteForever className="text-xl" />
+                                </button>
+                            </td>
+                        </tr>
+                    ))
+                ) : (
+                    <tr className="text-center">
+                        <td colSpan={7} className="pt-16 pb-16 text-center">
+                            <Text color="danger" size="heading">
+                                <h1>There are no transactions to display</h1>
+                            </Text>
+                        </td>
                     </tr>
-                </thead>
-                <tbody>
-                    {
-                        transactionList.length > 0 ? (
-                            transactionList.map((row) => (
-                                <tr key={row.transactionID}>
-                                    <td className="px-4 py-3 whitespace-nowrap text-left">
-                                        <Text color="primary" size="label">{row.category.toUpperCase()}</Text>
-                                    </td>
-                                    <td className="px-4 py-3 whitespace-nowrap text-left">
-                                        <Text color="primary" size="label">{row.description}</Text>
-                                    </td>
-                                    <td className="px-4 py-3 whitespace-nowrap text-left">
-                                        <Text color="primary" size="label">{formatToISTDateOnly(row.transactionDate)}</Text>
-                                    </td>
-                                    <td className="px-4 py-3 whitespace-nowrap text-left">
-                                        <Text color={row.transactionType === "credit" ? "primary" : "danger"} size="label">
-                                            {row.transactionType === "credit" ? "Credit" : "Debit"}
-                                        </Text>
-                                    </td>
-                                    <td className="px-4 py-3 whitespace-nowrap text-left">
-                                        <Text color="primary" size="label">{row.amount}</Text>
-                                    </td>
-                                    <td className="px-4 py-3 whitespace-nowrap text-left">
-                                        <Text color="primary" size="label">{row.scheduleID || "-"}</Text>
-                                    </td>
-                                    <td className="px-4 py-3 whitespace-nowrap text-left">
-                                        <Text color="primary" size="label">{row.loanID || "-"}</Text>
-                                    </td>
-                                    <td className="px-4 py-3 whitespace-nowrap text-left">
-                                        <Text color="primary" size="label">{row.billID || "-"}</Text>
-                                    </td>
-                                    <td className="px-4 py-3 whitespace-nowrap text-left">
-                                        <Text color="primary" size="label">{row.incomeID || "-"}</Text>
-                                    </td>
-                                    <td className="flex gap-4 pt-4 pb-4">
-                                        <button
-                                            type="button"
-                                            onClick={() => onEditTransaction(row)}
-                                            aria-label={`Edit transaction`}
-                                            className="text-green-500 hover:text-green-400 cursor-pointer"
-                                        >
-                                            <FaEdit className="text-xl" />
-                                        </button>
-
-                                        <button
-                                            type="button"
-                                            className="text-red-500 hover:text-red-400 cursor-pointer"
-                                            onClick={() => onDeleteTransaction(row.transactionID)}
-                                        >
-                                            <MdDeleteForever className="text-xl" />
-                                        </button>
-                                    </td>
-                                </tr>
-                            ))
-                        ) : (
-                            <tr className="text-center">
-                                <td colSpan={10} className="pt-16 pb-16 text-center">
-                                    <Text color="danger" size="heading">
-                                        <h1>There are no transactions to display</h1>
-                                    </Text>
-                                </td>
-                            </tr>
-                        )
-                    }
-                </tbody>
-            </table>
-        </>
-    )
+                )}
+            </tbody>
+        </table>
+    );
 }
 
-export default ListTransactions
+export default ListTransactions;

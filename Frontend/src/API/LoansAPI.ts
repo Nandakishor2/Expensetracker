@@ -1,25 +1,33 @@
 import axiosClient from "./axiosClient";
-import type { 
-    CreateLoan, 
-    UpdateLoan, 
-    getLoanDetailsResponse, 
-    CreateNewLoanResponse, 
-    UpdateLoanDetailsResponse, 
-    DeleteLoanDetailsResponse 
+import type {
+    CreateLoan,
+    UpdateLoan,
+    GetLoanDetailsResponse,
+    CreateLoanResponse,
+    UpdateLoanStatusResponse,
+    DeleteLoanResponse,
 } from "../Components/Loans/Types";
+import type { PaginationParams } from "./financialSourceAPI";
 
-export async function getLoanDetails(filters?: any): Promise<getLoanDetailsResponse> {
-    return axiosClient.get("/loans/", { params: filters });
+export async function getLoanDetails(params?: PaginationParams): Promise<GetLoanDetailsResponse> {
+    return axiosClient.get("/api/loan/", { params });
 }
 
-export async function createLoanDetails(loanDetails: CreateLoan): Promise<CreateNewLoanResponse> {
-    return axiosClient.post("/loans/", loanDetails);
+export async function getLoanById(loanId: string): Promise<GetLoanDetailsResponse> {
+    return axiosClient.get(`/api/loan/${loanId}`);
 }
 
-export async function updateLoanDetails(loanID: string, loanDetails: UpdateLoan): Promise<UpdateLoanDetailsResponse> {
-    return axiosClient.put(`/loans/${loanID}`, loanDetails);
+export async function createLoanDetails(loanDetails: CreateLoan): Promise<CreateLoanResponse> {
+    return axiosClient.post("/api/loan/", loanDetails);
 }
 
-export async function deleteLoanDetails(loanID: string): Promise<DeleteLoanDetailsResponse> {
-    return axiosClient.delete(`/loans/${loanID}`);
+export async function updateLoanDetails(
+    loanId: string,
+    loanDetails: UpdateLoan
+): Promise<UpdateLoanStatusResponse> {
+    return axiosClient.patch(`/api/loan/${loanId}`, loanDetails);
+}
+
+export async function deleteLoanDetails(loanId: string): Promise<DeleteLoanResponse> {
+    return axiosClient.delete(`/api/loan/${loanId}`);
 }
