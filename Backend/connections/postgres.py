@@ -1,0 +1,342 @@
+import asyncio
+from collections.abc import AsyncGenerator
+from contextlib import asynccontextmanager
+import logging
+import time
+from typing import Any
+
+from google.cloud.sql.connector import Connector, IPTypes, create_async_connector
+
+from sqlalchemy import text
+from sqlalchemy.exc import (
+    DBAPIError,
+    DataError,
+    DisconnectionError,
+    IntegrityError,
+    InterfaceError,
+    InternalError,
+    InvalidatePoolError,
+    OperationalError,
+    ProgrammingError,
+    SQLAlchemyError,
+    TimeoutError as SQLAlchemyTimeoutError,
+)
+from sqlalchemy.ext.asyncio import (
+    AsyncSession,
+    async_sessionmaker,
+    create_async_engine,
+)
+
+from core.settings import settings
+from exceptions.base import Base_Application_Exception
+from exceptions.database import (
+    DBAPI_Exception,
+    Data_Exception,
+    Database_Exception,
+    Disconnection_Exception,
+    Integrity_Exception,
+    Interface_Exception,
+    Internal_Exception,
+    InvalidatePool_Exception,
+    Operational_Exception,
+    Programming_Exception,
+    Timeout_Exception,
+)
+
+
+logger = logging.getLogger(__name__)
+
+
+# ---------------------------------------------------------
+# Cloud SQL Connector
+# ---------------------------------------------------------
+
+_connector: Connector | None = None
+
+
+async def get_connector() -> Connector:
+    """
+    Get or create a Cloud SQL Connector instance bound to the running event loop.
+    Prevents ConnectorLoopError when uvicorn reloads or switches event loops.
+    """
+    global _connector
+    current_loop = asyncio.get_running_loop()
+    if _connector is None or getattr(_connector, "_loop", None) != current_loop:
+        if _connector is not None:
+            try:
+                await _connector.close_async()
+            except Exception:
+                pass
+        _connector = await create_async_connector(
+            refresh_strategy="LAZY",
+        )
+    return _connector
+
+
+async def get_cloud_sql_connection():
+    """
+    Create a PostgreSQL connection through Cloud SQL Connector.
+    SQLAlchemy will manage the connection pool.
+    """
+    connector = await get_connector()
+    return await connector.connect_async(
+        settings.CLOUD_SQL_INSTANCE_CONNECTION_NAME,
+        "asyncpg",
+        user=settings.DB_USER,
+        password=settings.DB_PASSWORD,
+        db=settings.DB_NAME,
+        ip_type=IPTypes.PUBLIC,
+    )
+
+
+# ---------------------------------------------------------
+# SQLAlchemy Engine
+# ---------------------------------------------------------
+
+engine = create_async_engine(
+    "postgresql+asyncpg://",
+    echo=bool(settings.DB_LOGS),
+
+    async_creator=get_cloud_sql_connection,
+
+    pool_pre_ping=True,
+    pool_size=settings.DB_POOL_SIZE,
+    max_overflow=settings.DB_MAX_OVERFLOW,
+    pool_timeout=settings.DB_POOL_TIMEOUT,
+    pool_recycle=settings.DB_POOL_RECYCLE,
+)
+
+
+# ---------------------------------------------------------
+# Session Factory
+# ---------------------------------------------------------
+
+AsyncSessionLocal = async_sessionmaker(
+    bind=engine,
+    class_=AsyncSession,
+    autoflush=False,
+    expire_on_commit=False,
+)
+
+
+# ---------------------------------------------------------
+# Exception Details
+# ---------------------------------------------------------
+
+def _extract_db_details(exc: SQLAlchemyError) -> dict[str, Any]:
+    """Extract safe diagnostic information from a SQLAlchemy exception."""
+
+    details = {
+        "exception_type": type(exc).__name__,
+    }
+
+    if getattr(exc, "statement", None):
+        details["statement"] = str(exc.statement)
+
+    if getattr(exc, "params", None):
+        details["params"] = str(exc.params)
+
+    if getattr(exc, "orig", None):
+        details["original_error"] = str(exc.orig)
+
+    if hasattr(exc, "connection_invalidated"):
+        details["connection_invalidated"] = bool(
+            exc.connection_invalidated
+        )
+
+    return details
+
+
+# ---------------------------------------------------------
+# Exception Translation
+# ---------------------------------------------------------
+
+def translate_db_exception(
+    exc: SQLAlchemyError,
+) -> Database_Exception:
+    """Translate a SQLAlchemy exception into an application exception."""
+
+    if isinstance(exc, OperationalError):
+        return Operational_Exception(
+            details=_extract_db_details(exc),
+            fe_message="Database service is temporarily unavailable.",
+            be_message=str(exc),
+        )
+
+    if isinstance(exc, InterfaceError):
+        return Interface_Exception(
+            details=_extract_db_details(exc),
+            fe_message="Unable to communicate with the database.",
+            be_message=str(exc),
+        )
+
+    if isinstance(exc, DisconnectionError):
+        return Disconnection_Exception(
+            details=_extract_db_details(exc),
+            fe_message="Database connection was lost.",
+            be_message=str(exc),
+        )
+
+    if isinstance(exc, InvalidatePoolError):
+        return InvalidatePool_Exception(
+            details=_extract_db_details(exc),
+            fe_message="Database connection pool was invalidated.",
+            be_message=str(exc),
+        )
+
+    if isinstance(exc, SQLAlchemyTimeoutError):
+        return Timeout_Exception(
+            details=_extract_db_details(exc),
+            fe_message="Database operation timed out.",
+            be_message=str(exc),
+        )
+
+    if isinstance(exc, IntegrityError):
+        return Integrity_Exception(
+            details=_extract_db_details(exc),
+            fe_message="A database integrity constraint was violated.",
+            be_message=str(exc),
+        )
+
+    if isinstance(exc, DataError):
+        return Data_Exception(
+            details=_extract_db_details(exc),
+            fe_message="Invalid data supplied for database operation.",
+            be_message=str(exc),
+        )
+
+    if isinstance(exc, ProgrammingError):
+        return Programming_Exception(
+            details=_extract_db_details(exc),
+            fe_message="A database programming error occurred.",
+            be_message=str(exc),
+        )
+
+    if isinstance(exc, InternalError):
+        if getattr(exc, "connection_invalidated", False):
+            return DBAPI_Exception(
+                details=_extract_db_details(exc),
+                fe_message="Database connection was lost.",
+                be_message=str(exc),
+            )
+
+        return Internal_Exception(
+            details=_extract_db_details(exc),
+            fe_message="An internal database error occurred.",
+            be_message=str(exc),
+        )
+
+    if isinstance(exc, DBAPIError):
+        if exc.connection_invalidated:
+            return DBAPI_Exception(
+                details=_extract_db_details(exc),
+                fe_message="Database connection was lost.",
+                be_message=str(exc),
+            )
+
+    return Database_Exception(
+        details=_extract_db_details(exc),
+        fe_message="A database error occurred.",
+        be_message=str(exc),
+    )
+
+
+# ---------------------------------------------------------
+# FastAPI DB Dependency
+# ---------------------------------------------------------
+
+async def get_db() -> AsyncGenerator[AsyncSession, None]:
+    """Provide a request-scoped database session."""
+
+    async with AsyncSessionLocal() as session:
+        try:
+            yield session
+
+        except SQLAlchemyError as exc:
+            await session.rollback()
+            raise translate_db_exception(exc) from exc
+
+        except Base_Application_Exception:
+            await session.rollback()
+            raise
+
+        except Exception:
+            await session.rollback()
+            raise
+
+        finally:
+            await session.close()
+
+
+# ---------------------------------------------------------
+# Database Health Check
+# ---------------------------------------------------------
+
+async def ping_database() -> None:
+    """Verifies connectivity to the database and logs status clearly."""
+    logger.info("🔍 Pinging Cloud SQL database '%s'...", settings.DB_NAME)
+    start_time = time.perf_counter()
+
+    try:
+        async with engine.connect() as connection:
+            result = await connection.execute(text("SELECT 1"))
+            result.scalar()
+
+        duration_ms = (time.perf_counter() - start_time) * 1000
+        logger.info(
+            "✅ [DB Health Check] Successfully connected to '%s' via Cloud SQL Connector (Response time: %.2f ms)",
+            settings.DB_NAME,
+            duration_ms,
+        )
+
+    except SQLAlchemyError as exc:
+        logger.error("❌ [DB Health Check] Database ping failed: %s", exc)
+        raise RuntimeError("Failed to start the database") from exc
+
+    except Exception as exc:
+        logger.error("❌ [DB Health Check] Unexpected error during database ping: %s", exc)
+        raise RuntimeError("Failed to start the database") from exc
+
+
+async def close_database() -> None:
+    """Closes the database engine and the Cloud SQL connector."""
+    global _connector
+    try:
+        await engine.dispose()
+    except Exception:
+        pass
+
+    if _connector is not None:
+        try:
+            await _connector.close_async()
+        except Exception:
+            pass
+        _connector = None
+
+
+# ---------------------------------------------------------
+# Non-FastAPI DB Context
+# ---------------------------------------------------------
+
+@asynccontextmanager
+async def get_db_context() -> AsyncGenerator[AsyncSession, None]:
+    """Provide a database session for non-FastAPI contexts."""
+
+    async with AsyncSessionLocal() as session:
+        try:
+            yield session
+
+        except SQLAlchemyError as exc:
+            await session.rollback()
+            raise translate_db_exception(exc) from exc
+
+        except Base_Application_Exception:
+            await session.rollback()
+            raise
+
+        except Exception:
+            await session.rollback()
+            raise
+
+        finally:
+            await session.close()

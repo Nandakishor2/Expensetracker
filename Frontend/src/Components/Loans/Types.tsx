@@ -1,51 +1,40 @@
-type loanDetails = {
-    loanID: string // Unique ID for loan
-    accountID: string //Amount Credited and EMI Deduction bank Account 
-    companyName: string // Name of the company who issued the loan
-    purpose: string // Purpose of the loan
-    loanAmount: number // Amount sanctioned by the company
-    startDate: string // Loan-Start date
-    endDate?: string | null // Loan-End Date
-    emiDate: number // EMI Due Date
-    rateOfIntrest: number  // Rate of Intrest offered by the loan
-    emiAmount: number // EMI Amount payable
-    activeStatus: boolean // Loan Status
-}
+export type LoanDetails = {
+    id: string;
+    loan_number: string;
+    lender_name: string;
+    loan_amount: number;
+    emi_amount: number;
+    financial_source_id: string;
+    created_at: string;
+    updated_at: string;
+};
 
-type CreateLoan = loanDetails
-type UpdateLoan = loanDetails
+export type CreateLoan = {
+    loan_number: string;
+    lender_name: string;
+    loan_amount: number;
+    emi_amount: number;
+    financial_source_id: string;
+};
 
-//Responses 
-type getLoanDetailsResponse = {
-    statusCode: number
-    message: string
-    loanDetailsList: loanDetails[]
-}
+export type UpdateLoan = Partial<CreateLoan>;
 
-type CreateNewLoanResponse = {
-    statusCode: number
-    message: string
-    loanID: string
-}
+export type GetLoanDetailsResponse = {
+    message: string;
+    status_code: number;
+    loans?: LoanDetails[];
+    loan?: LoanDetails;
+};
 
-type UpdateLoanDetailsResponse = {
-    statusCode: number
-    message: string
-    loanDetails: loanDetails
-}
+export type CreateLoanResponse = {
+    message: string;
+    status_code: number;
+    loan: LoanDetails;
+};
 
-type DeleteLoanDetailsResponse = {
-    statusCode: number
-    message: string
-    loanDeleted: boolean
-}
+export type UpdateLoanStatusResponse = CreateLoanResponse;
 
-export type { 
-    loanDetails, 
-    CreateLoan, 
-    UpdateLoan, 
-    getLoanDetailsResponse, 
-    CreateNewLoanResponse, 
-    UpdateLoanDetailsResponse, 
-    DeleteLoanDetailsResponse 
-}
+export type DeleteLoanResponse = {
+    message: string;
+    status_code: number;
+};

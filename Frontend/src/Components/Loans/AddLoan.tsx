@@ -1,78 +1,80 @@
-import Button from "../UI/Button"
-import { useState } from "react"
-import type { loanDetails } from "./Types"
-import LoanFormFields from "./LoanFormFields"
-import { createLoanDetails } from "../../API/LoansAPI"
-import { useAPIResponse } from "../../Context/APIResponse"
-import { formatToISTDateInput } from "../../Utils/dateUtils"
+import { useState } from "react";
+import Button from "../UI/Button";
+import type { CreateLoan } from "./Types";
+import LoanFormFields from "./LoanFormFields";
+import { createLoanDetails } from "../../API/LoansAPI";
+import { useAPIResponse } from "../../Context/APIResponse";
+import { getErrorMessage } from "../../Utils/errorUtils";
 
 type AddLoanProps = {
-    refreshTableFunction: () => Promise<any>
-}
+    refreshTableFunction: () => Promise<void>;
+};
 
 function AddLoan({ refreshTableFunction }: AddLoanProps) {
-    const defaultLoanDetails: loanDetails = {
-        loanID: "",
-        accountID: "",
-        companyName: "",
-        purpose: "",
-        loanAmount: 0,
-        startDate: formatToISTDateInput(new Date()),
-        endDate: "",
-        emiDate: 0,
-        rateOfIntrest: 0,
-        emiAmount: 0,
-        activeStatus: true
-    }
+    const defaultLoanDetails: CreateLoan = {
+        loan_number: "",
+        lender_name: "",
+        loan_amount: 0,
+        emi_amount: 0,
+        financial_source_id: "",
+    };
 
-    const [loanDetails, setLoanDetails] = useState<loanDetails>(defaultLoanDetails)
-    const [isSubmitting, setIsSubmitting] = useState(false)
-    const { showSuccess, showFailure } = useAPIResponse()
+    const [loanDetails, setLoanDetails] = useState<CreateLoan>(defaultLoanDetails);
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const { showSuccess, showFailure } = useAPIResponse();
 
     const handleCreateLoan = async () => {
-        setIsSubmitting(true)
+        setIsSubmitting(true);
         try {
-            const dataToSubmit = {
+            const payload: CreateLoan = {
                 ...loanDetails,
-                loanAmount: Number(loanDetails.loanAmount),
-                emiDate: Number(loanDetails.emiDate),
-                rateOfIntrest: Number(loanDetails.rateOfIntrest),
-                emiAmount: Number(loanDetails.emiAmount),
-                endDate: loanDetails.endDate ? loanDetails.endDate : null
-            }
-            const res = await createLoanDetails(dataToSubmit)
-            showSuccess(res.message || "Loan added successfully", 3000)
-            setLoanDetails(defaultLoanDetails)
-            await refreshTableFunction()
-        } catch (error: any) {
-            showFailure(error.message || "Failed to create loan")
+                loan_amount: Number(loanDetails.loan_amount),
+                emi_amount: Number(loanDetails.emi_amount),
+            };
+            const res = await createLoanDetails(payload);
+            showSuccess(res.message || "Loan created successfully.", 3000);
+            setLoanDetails(defaultLoanDetails);
+            await refreshTableFunction();
+        } catch (error: unknown) {
+            showFailure(getErrorMessage(error, "Failed to create loan"));
         } finally {
-            setIsSubmitting(false)
+            setIsSubmitting(false);
         }
-    }
+    };
 
     return (
         <div className="grid sm:grid-cols-12 mt-5 gap-2">
-            <LoanFormFields 
+            <LoanFormFields
                 loanDetails={loanDetails}
                 onChange={(e) => {
-                    const { name, value } = e.target
-                    setLoanDetails((prev) => ({ ...prev, [name]: value }))
-                }} 
+                    const { name, value } = e.target;
+                    setLoanDetails((prev) => ({ ...prev, [name]: value }));
+                }}
             />
 
             <div className="sm:col-span-9"></div>
             <div className="sm:col-span-3 flex gap-2 justify-end-safe">
-                <Button type="button" variant="ghost" onClick={() => {
-                    setLoanDetails(defaultLoanDetails)
-                }} className="text-sm" disabled={isSubmitting}>Clear</Button>
-                <Button type="button" variant="primary" onClick={handleCreateLoan} className="text-sm" disabled={isSubmitting}>
+                <Button
+                    type="button"
+                    variant="ghost"
+                    onClick={() => setLoanDetails(defaultLoanDetails)}
+                    className="text-sm"
+                    disabled={isSubmitting}
+                >
+                    Clear
+                </Button>
+                <Button
+                    type="button"
+                    variant="primary"
+                    onClick={handleCreateLoan}
+                    className="text-sm"
+                    disabled={isSubmitting}
+                >
                     {isSubmitting ? "Adding..." : "Add"}
                 </Button>
             </div>
         </div>
-    )
+    );
 }
 
-export default AddLoan
-
+export default AddLoan;

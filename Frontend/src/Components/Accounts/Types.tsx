@@ -1,26 +1,40 @@
-type AccountDetails = {
-    accountID: string
-    ifscCode: string
-    accountType: "current" | "savings"
-    bankName: string
-    closingBalance: number
-}
-type CreateAccount = AccountDetails
-type UpdateAccount = AccountDetails
+export type AccountDetails = {
+    id: string;
+    account_number: string;
+    ifscCode: string;
+    bankName: string;
+    closingBalance: number;
+    financial_source_id: string;
+    created_at: string;
+    updated_at: string;
+};
 
+export type CreateAccount = {
+    account_number: string;
+    ifscCode: string;
+    bankName: string;
+    closingBalance: number;
+    financial_source_id: string;
+};
 
-// Responses
-type GetAccountDetailsResponse = {
-    accountDetailsList: Array<AccountDetails>
-    message: string
-}
+export type UpdateAccount = Partial<CreateAccount>;
 
-type UpdateAccountDetailsResponse = {
-    message: string,
-    updatedAccountDetails: AccountDetails
-}
+export type GetAccountDetailsResponse = {
+    message: string;
+    status_code: number;
+    accounts?: AccountDetails[];
+    account?: AccountDetails;
+};
 
-type DeleteAccountDetailsResponse = {
-    message: string
-}
-export type { AccountDetails, CreateAccount, UpdateAccount, GetAccountDetailsResponse, UpdateAccountDetailsResponse, DeleteAccountDetailsResponse }
+export type CreateAccountResponse = {
+    message: string;
+    status_code: number;
+    account: AccountDetails;
+};
+
+export type UpdateAccountStatusResponse = CreateAccountResponse;
+
+export type DeleteAccountResponse = {
+    message: string;
+    status_code: number;
+};

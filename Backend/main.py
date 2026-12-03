@@ -1,69 +1,75 @@
-from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
-from Exceptions.handlers import expenseExceptionHandler,genericExceptionHandler
-from Exceptions.Base import ExpenseTrackerException
-from API.Accounts import accountRouter
-from API.People import peopleRouter
-from API.CreditHistory import creditHistoryRouter
-from API.Bills import billRouter
-from API.IncomeSource import incomeSourceRouter
-from API.Schedules import scheduleRouter
-from API.Transactions import transactionRouter
-
-from Connections.MongoDB import getMongoDBConnection,initializeConnection,closeConnection
-from API.Loans import loanRouter
-from API.Categories import categoryRouter
-
-from typing import AsyncGenerator
+import logging
 from contextlib import asynccontextmanager
 
+from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+
+from connections.postgres import close_database, ping_database
+from exceptions.base import Base_Application_Exception
+from modules.accounts.api import account_router
+from modules.applications.api import transaction_application_router
+from modules.credit_cards.api import credit_card_router
+from modules.financial_sources.api import financial_source_router
+from modules.investments.api import investment_router
+from modules.loans.api import loan_router
+from modules.transactions.api import transaction_router
+
+# Configure logging format and level so DB ping and app logs are cleanly visible in console
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s [%(levelname)s] %(message)s",
+    datefmt="%Y-%m-%d %H:%M:%S",
+)
+logger = logging.getLogger("main")
+
+
 @asynccontextmanager
-async def lifespan(app :FastAPI):
-    await initializeConnection()
-
+async def lifespan(app: FastAPI):
+    logger.info("Starting application lifespan...")
+    await ping_database()
+    logger.info("Startup checks passed. Ready to serve requests.")
     yield
-
-    await closeConnection()
-
-
-app = FastAPI(lifespan=lifespan)
-
-app.add_exception_handler(ExpenseTrackerException , expenseExceptionHandler)
-app.add_exception_handler(Exception , genericExceptionHandler)
-
-orgins = [
-    "http://localhost:5173"
-]
+    logger.info("Application shutdown initiated...")
+    await close_database()
+    logger.info("Application shutdown completed.")
 
 
+app = FastAPI(title="Expense Tracker API", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins = orgins,
-    allow_methods = ["*"],
-    allow_headers = ["*"],
-    allow_credentials = True,
+    allow_origins=["*"],
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
+
+
+@app.exception_handler(Base_Application_Exception)
+async def application_exception_handler(
+    request: Request, exc: Base_Application_Exception
+) -> JSONResponse:
+    return JSONResponse(
+        status_code=int(exc.status_code),
+        content={
+            "message": exc.fe_message,
+            "status_code": int(exc.status_code),
+            "error_type": exc.error_type.value,
+            "details": exc.details,
+        },
+    )
 
 
 @app.get("/")
 def default():
-    return{
-        "message" : "Welcome to Expense Tracker"
-    }
-    
-@app.get("/healthCheck")
-def healthCheck():
-    return{
-        "status" : "OK"
-    }
+    return {"message": "Welcome to Expense Tracker API"}
 
-app.include_router(accountRouter)
-app.include_router(peopleRouter)
-app.include_router(loanRouter)
-app.include_router(categoryRouter)
-app.include_router(creditHistoryRouter)
-app.include_router(incomeSourceRouter)
-app.include_router(billRouter)
-app.include_router(scheduleRouter)
-app.include_router(transactionRouter)
+
+app.include_router(financial_source_router)
+app.include_router(account_router)
+app.include_router(credit_card_router)
+app.include_router(loan_router)
+app.include_router(transaction_application_router)
+app.include_router(transaction_router)
+app.include_router(investment_router)

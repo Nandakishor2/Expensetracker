@@ -1,77 +1,91 @@
-import Button from "../UI/Button"
-import { useState, useEffect } from "react"
-import type { TransactionDetails } from "./Types"
-import TransactionFormFields from "./TransactionFormFields"
-import { updateTransaction } from "../../API/transactionsAPI"
-import { useAPIResponse } from "../../Context/APIResponse"
-import { formatToISTDateInput } from "../../Utils/dateUtils"
+import { useState } from "react";
+import Button from "../UI/Button";
+import type { CreateTransaction, TransactionDetails } from "./Types";
+import TransactionFormFields from "./TransactionFormFields";
+import { updateTransaction } from "../../API/transactionAPI";
+import { useAPIResponse } from "../../Context/APIResponse";
+import { getErrorMessage } from "../../Utils/errorUtils";
 
-type TransactionUpdateProps = {
-    existingDetails: TransactionDetails
-    refreshTableFunction: () => Promise<any>
+type UpdateTransactionProps = {
+    existingDetails: TransactionDetails;
+    financialSourceOptions: Record<string, string>;
+    applicationOptions: Record<string, string>;
+    refreshTableFunction: () => Promise<void>;
+};
+
+function toEditableTransaction(existing: TransactionDetails): CreateTransaction {
+    return {
+        transaction_type: existing.transaction_type,
+        transaction_amount: Number(existing.transaction_amount),
+        financial_source_id: existing.financial_source_id,
+        application_id: existing.application_id,
+    };
 }
 
-function UpdateTransaction({ existingDetails, refreshTableFunction }: TransactionUpdateProps) {
-    const [details, setDetails] = useState<TransactionDetails>({
-        ...existingDetails,
-        transactionDate: formatToISTDateInput(existingDetails.transactionDate)
-    })
-    const [isSubmitting, setIsSubmitting] = useState(false)
-    const { showSuccess, showFailure } = useAPIResponse()
+function UpdateTransaction({
+    existingDetails,
+    financialSourceOptions,
+    applicationOptions,
+    refreshTableFunction,
+}: UpdateTransactionProps) {
+    const [details, setDetails] = useState<CreateTransaction>(() =>
+        toEditableTransaction(existingDetails)
+    );
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const { showSuccess, showFailure } = useAPIResponse();
 
-    useEffect(() => {
-        setDetails({
-            ...existingDetails,
-            transactionDate: formatToISTDateInput(existingDetails.transactionDate)
-        })
-    }, [existingDetails])
-
-    async function handleUpdate() {
-        setIsSubmitting(true)
+    const handleUpdate = async () => {
+        setIsSubmitting(true);
         try {
-            const dataToSubmit = {
+            const payload: CreateTransaction = {
                 ...details,
-                amount: Number(details.amount),
-                scheduleID: details.scheduleID ? details.scheduleID : null,
-                loanID: details.loanID ? details.loanID : null,
-                billID: details.billID ? details.billID : null,
-                incomeID: details.incomeID ? details.incomeID : null
-            }
-            const res = await updateTransaction(details.transactionID, dataToSubmit)
-            showSuccess(res.message || "Transaction updated successfully", 3000)
-            await refreshTableFunction()
-        } catch (error: any) {
-            showFailure(error.message || "Failed to update transaction details")
+                transaction_amount: Number(details.transaction_amount),
+            };
+            const res = await updateTransaction(existingDetails.id, payload);
+            showSuccess(res.message || "Transaction is updated", 3000);
+            await refreshTableFunction();
+        } catch (error: unknown) {
+            showFailure(getErrorMessage(error, "Failed to update transaction"));
         } finally {
-            setIsSubmitting(false)
+            setIsSubmitting(false);
         }
-    }
+    };
 
     return (
         <div className="grid sm:grid-cols-12 mt-5 gap-2">
-            <TransactionFormFields 
+            <TransactionFormFields
                 transactionDetails={details}
+                financialSourceOptions={financialSourceOptions}
+                applicationOptions={applicationOptions}
                 onChange={(e) => {
-                    const { name, value } = e.target
-                    setDetails((prev) => ({ ...prev, [name]: value }))
-                }} 
+                    const { name, value } = e.target;
+                    setDetails((prev) => ({ ...prev, [name]: value }));
+                }}
             />
 
             <div className="sm:col-span-9"></div>
             <div className="sm:col-span-3 flex gap-2 justify-end-safe">
-                <Button type="button" variant="ghost" onClick={() => {
-                    setDetails({
-                        ...existingDetails,
-                        transactionDate: formatToISTDateInput(existingDetails.transactionDate)
-                    })
-                }} className="text-sm" disabled={isSubmitting}>Reset</Button>
-                <Button type="button" variant="primary" onClick={handleUpdate} className="text-sm" disabled={isSubmitting}>
+                <Button
+                    type="button"
+                    variant="ghost"
+                    onClick={() => setDetails(toEditableTransaction(existingDetails))}
+                    className="text-sm"
+                    disabled={isSubmitting}
+                >
+                    Reset
+                </Button>
+                <Button
+                    type="button"
+                    variant="primary"
+                    onClick={handleUpdate}
+                    className="text-sm"
+                    disabled={isSubmitting}
+                >
                     {isSubmitting ? "Updating..." : "Update"}
                 </Button>
             </div>
         </div>
-    )
+    );
 }
 
-export default UpdateTransaction
-
+export default UpdateTransaction;

@@ -1,176 +1,74 @@
-import { useEffect, useState, type ChangeEvent } from "react"
-import TextGroup from "../Forms/TextGroup"
-import SelectGroup from "../Forms/SelectGroup"
-import type { loanDetails } from "./Types"
-import { getAccountDetails } from "../../API/accountAPI"
-import type { AccountDetails } from "../Accounts/Types"
-import { formatToISTDateInput } from "../../Utils/dateUtils"
+import type { ChangeEvent } from "react";
+import SelectGroup from "../Forms/SelectGroup";
+import TextGroup from "../Forms/TextGroup";
+import type { CreateLoan } from "./Types";
+import { useFinancialSourceOptions } from "../../Utils/useFinancialSourceOptions";
 
 type LoanFormFieldsProps = {
-    loanDetails: loanDetails
-    onChange: (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => void
-    isEditMode?: boolean
-}
+    loanDetails: CreateLoan;
+    onChange: (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => void;
+};
 
-function LoanFormFields({ loanDetails, onChange, isEditMode = false }: LoanFormFieldsProps) {
-    const [accounts, setAccounts] = useState<AccountDetails[]>([])
-
-    useEffect(() => {
-        async function fetchAccounts() {
-            try {
-                const data = await getAccountDetails()
-                setAccounts(data.accountDetailsList || [])
-            } catch (err) {
-                console.error("Failed to fetch accounts", err)
-            }
-        }
-        fetchAccounts();
-    }, [])
-
-    const accountOptions: Record<string, string> = { "": "Select Account" }
-    accounts.forEach(acc => {
-        accountOptions[acc.accountID] = `${acc.bankName} (${acc.accountID})`
-    })
+function LoanFormFields({ loanDetails, onChange }: LoanFormFieldsProps) {
+    const { financialSourceOptions } = useFinancialSourceOptions();
 
     return (
         <>
-            {/* Row 1 */}
             <div className="sm:col-span-4">
-                <TextGroup 
-                    id="txtLoanID"
-                    name="loanID"
-                    labelName="LOAN ID"
-                    value={loanDetails.loanID}
-                    placeholder="Please provide your loan ID"
-                    onChange={onChange}
-                    type="text"
-                    {...(isEditMode ? { readOnly: true } : {})}
-                />
-            </div>
-            <div className="sm:col-span-4">
-                <SelectGroup 
-                    id="drpAccountID"
-                    name="accountID"
-                    labelName="ACCOUNT"
-                    value={loanDetails.accountID}
-                    dropdownItems={accountOptions}
+                <TextGroup
+                    id="txtLoanNumber"
+                    name="loan_number"
+                    labelName="LOAN NUMBER"
+                    value={loanDetails.loan_number}
+                    placeholder="Please provide loan number"
                     onChange={onChange}
                 />
             </div>
             <div className="sm:col-span-4">
-                <TextGroup 
-                    id="txtCompanyName"
-                    name="companyName"
-                    labelName="COMPANY NAME"
-                    value={loanDetails.companyName}
-                    placeholder="Please provide company name"
-                    onChange={onChange}
-                />
-            </div>
-
-            {/* Row 2 */}
-            <div className="sm:col-span-4">
-                <TextGroup 
-                    id="txtPurpose"
-                    name="purpose"
-                    labelName="PURPOSE"
-                    value={loanDetails.purpose}
-                    placeholder="Please provide purpose"
+                <TextGroup
+                    id="txtLenderName"
+                    name="lender_name"
+                    labelName="LENDER NAME"
+                    value={loanDetails.lender_name}
+                    placeholder="Please provide lender name"
                     onChange={onChange}
                 />
             </div>
             <div className="sm:col-span-4">
-                <TextGroup 
+                <SelectGroup
+                    id="drpLoanFinancialSource"
+                    name="financial_source_id"
+                    labelName="FINANCIAL SOURCE"
+                    value={loanDetails.financial_source_id}
+                    dropdownItems={financialSourceOptions}
+                    onChange={onChange}
+                />
+            </div>
+            <div className="sm:col-span-4">
+                <TextGroup
                     id="txtLoanAmount"
-                    name="loanAmount"
+                    name="loan_amount"
                     labelName="LOAN AMOUNT"
-                    value={String(loanDetails.loanAmount || "")}
+                    value={String(loanDetails.loan_amount || "")}
                     placeholder="Please provide loan amount"
                     type="number"
                     onChange={onChange}
                 />
             </div>
             <div className="sm:col-span-4">
-                <TextGroup 
-                    id="txtStartDate"
-                    name="startDate"
-                    labelName="START DATE"
-                    value={formatToISTDateInput(loanDetails.startDate)}
-                    type="date"
-                    onChange={onChange}
-                />
-            </div>
-
-            {/* Row 3 */}
-            <div className="sm:col-span-4">
-                <TextGroup 
-                    id="txtEndDate"
-                    name="endDate"
-                    labelName="END DATE"
-                    value={formatToISTDateInput(loanDetails.endDate)}
-                    type="date"
-                    onChange={onChange}
-                />
-            </div>
-            <div className="sm:col-span-4">
-                <TextGroup 
-                    id="txtEmiDate"
-                    name="emiDate"
-                    labelName="EMI DUE DAY OF MONTH (1-31)"
-                    value={String(loanDetails.emiDate || "")}
-                    placeholder="E.g. 5"
-                    type="number"
-                    onChange={onChange}
-                />
-            </div>
-            <div className="sm:col-span-4">
-                <TextGroup 
-                    id="txtRateOfIntrest"
-                    name="rateOfIntrest"
-                    labelName="RATE OF INTEREST (%)"
-                    value={String(loanDetails.rateOfIntrest || "")}
-                    placeholder="E.g. 8.5"
-                    type="number"
-                    onChange={onChange}
-                />
-            </div>
-
-            {/* Row 4 */}
-            <div className="sm:col-span-4">
-                <TextGroup 
+                <TextGroup
                     id="txtEmiAmount"
-                    name="emiAmount"
+                    name="emi_amount"
                     labelName="EMI AMOUNT"
-                    value={String(loanDetails.emiAmount || "")}
+                    value={String(loanDetails.emi_amount || "")}
                     placeholder="Please provide EMI amount"
                     type="number"
                     onChange={onChange}
                 />
             </div>
-            <div className="sm:col-span-4">
-                <SelectGroup 
-                    id="drpActiveStatus"
-                    name="activeStatus"
-                    labelName="STATUS"
-                    value={String(loanDetails.activeStatus)}
-                    dropdownItems={{ "true": "Active", "false": "Inactive" }}
-                    onChange={(e) => {
-                        // Forward boolean value simulated as event
-                        const val = e.target.value === "true"
-                        onChange({
-                            ...e,
-                            target: {
-                                ...e.target,
-                                name: "activeStatus",
-                                value: val as any
-                            }
-                        })
-                    }}
-                />
-            </div>
             <div className="sm:col-span-4"></div>
         </>
-    )
+    );
 }
 
-export default LoanFormFields
+export default LoanFormFields;

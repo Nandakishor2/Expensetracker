@@ -1,50 +1,58 @@
-type TransactionDetails = {
-    transactionID: string
-    category: string
-    description: string
-    transactionDate: string | Date
-    scheduleID?: string | null
-    loanID?: string | null
-    billID?: string | null
-    incomeID?: string | null
-    transactionType: "credit" | "debit"
-    amount: number
-}
+export type TransactionType =
+    | "INCOME"
+    | "EXPENSE"
+    | "TRANSFER"
+    | "REFUND"
+    | "LOAN_DISBURSEMENT"
+    | "LOAN_REPAYMENT"
+    | "FEE"
+    | "INTEREST";
 
-type CreateTransaction = Omit<TransactionDetails, "transactionID">
-type UpdateTransaction = Partial<CreateTransaction>
+export type TransactionDetails = {
+    id: string;
+    transaction_type: TransactionType;
+    transaction_amount: number;
+    financial_source_id: string;
+    application_id: string;
+    created_at: string;
+    updated_at: string;
+};
 
-// Responses
-type GetTransactionResponse = {
-    statusCode: number
-    message: string
-    transactionList?: TransactionDetails[]
-    transaction?: TransactionDetails
-}
+export type CreateTransaction = {
+    transaction_type: TransactionType;
+    transaction_amount: number;
+    financial_source_id: string;
+    application_id: string;
+};
 
-type CreateTransactionResponse = {
-    statusCode: number
-    message: string
-    transactionID: string
-}
+export type CreateMultipleTransaction = {
+    transaction_list: CreateTransaction[];
+};
 
-type UpdateTransactionResponse = {
-    statusCode: number
-    message: string
-    transaction: TransactionDetails
-}
+export type UpdateTransaction = Partial<CreateTransaction>;
 
-type DeleteTransactionResponse = {
-    statusCode: number
-    message: string
-}
+export type GetTransactionDetailsResponse = {
+    message: string;
+    status_code: number;
+    transactions?: TransactionDetails[];
+    transaction?: TransactionDetails;
+};
 
-export type {
-    TransactionDetails,
-    CreateTransaction,
-    UpdateTransaction,
-    GetTransactionResponse,
-    CreateTransactionResponse,
-    UpdateTransactionResponse,
-    DeleteTransactionResponse
-}
+export type CreateTransactionResponse = {
+    message: string;
+    status_code: number;
+    transaction: TransactionDetails;
+};
+
+export type CreateMultipleTransactionResponse = {
+    message: string;
+    status_code: number;
+    transactions: TransactionDetails[];
+};
+
+export type UpdateTransactionStatusResponse = CreateTransactionResponse;
+
+export type DeleteTransactionResponse = {
+    message: string;
+    status_code: number;
+};

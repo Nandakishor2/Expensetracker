@@ -1,33 +1,31 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
-import MainActivity from '../Layouts/MainActivity'
-import Accounts from '../Pages/Accounts'
-import Loans from '../Pages/Loans'
-import People from '../Pages/People'
-import IncomeSources from '../Pages/IncomeSources'
-import CreditHistory from '../Pages/CreditHistory'
-import Bills from '../Pages/Bills'
-import Schedules from '../Pages/Schedules'
-import Transactions from '../Pages/Transactions'
-import Categories from '../Pages/Categories'
+import { BrowserRouter, Route, Routes } from "react-router-dom";
+import MainActivity from "../Layouts/MainActivity";
+import Dashboard from "../Pages/Dashboard";
+import FinancialSources from "../Pages/FinancialSources";
+import Accounts from "../Pages/Accounts";
+import CreditCards from "../Pages/CreditCards";
+import Loans from "../Pages/Loans";
+import Applications from "../Pages/Applications";
+import Transactions from "../Pages/Transactions";
+import Investments from "../Pages/Investments";
 
 function AppRoutes() {
     return (
         <BrowserRouter>
             <Routes>
                 <Route element={<MainActivity />}>
-                    <Route element={<Accounts />} path='/accounts' />
-                    <Route element={<Loans />} path='/loans' />
-                    <Route element={<People />} path='/people' />
-                    <Route element={<IncomeSources />} path='/income' />
-                    <Route element={<CreditHistory />} path='/debts' />
-                    <Route element={<Bills />} path='/bills' />
-                    <Route element={<Categories />} path='/categories' />
-                    <Route element={<Schedules />} path='/schedules' />
-                    <Route element={<Transactions />} path='/transactions' />
+                    <Route element={<Dashboard />} path="/" />
+                    <Route element={<FinancialSources />} path="/financial-sources" />
+                    <Route element={<Accounts />} path="/accounts" />
+                    <Route element={<CreditCards />} path="/credit-cards" />
+                    <Route element={<Loans />} path="/loans" />
+                    <Route element={<Applications />} path="/applications" />
+                    <Route element={<Transactions />} path="/transactions" />
+                    <Route element={<Investments />} path="/investments" />
                 </Route>
             </Routes>
         </BrowserRouter>
-    )
+    );
 }
 
-export default AppRoutes
+export default AppRoutes;

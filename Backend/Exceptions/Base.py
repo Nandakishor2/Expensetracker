@@ -1,8 +1,52 @@
-
-class ExpenseTrackerException(Exception):
-    status_code = 500
-    def __init__(self, message : str = "Some unknown error occoured"):
-        super().__init__(message)
-        self.message = message
+from abc import ABC, abstractmethod
+from enum import Enum
+from http import HTTPStatus
+from typing import Any
 
 
+class ErrorType(Enum):
+    DATABASE_ERROR = "DATABASE_ERROR"
+    BUSINESS_ERROR = "BUSINESS_ERROR"
+    APPLICATION_ERROR = "APPLICATION_ERROR"
+
+    # Database Connection Error
+    DB_CONNECTION_ERROR = "DB_CONNECTION_ERROR"
+
+    DB_OPERATIONAL_ERROR = "DB_OPERATIONAL_ERROR"
+    DB_INTERFACE_ERROR = "DB_INTERFACE_ERROR"
+    DB_DISCONNECTION_ERROR = "DB_DISCONNECTION_ERROR"
+    DB_INVALIDATE_POOL_ERROR = "DB_INVALIDATE_POOL_ERROR"
+    DB_TIMEOUT_ERROR = "DB_TIMEOUT_ERROR"
+    DB_API_ERROR = "DB_DBAPI_ERROR"
+    DB_INTERNAL_ERROR = "DB_INTERNAL_ERROR"
+    DB_PROGRAMMING_ERROR = "DB_PROGRAMMING_ERROR"
+    DB_INTEGRITY_ERROR = "DB_INTEGRITY_ERROR"
+    DB_DATA_ERROR = "DB_DATA_ERROR"
+
+    DATA_NOT_FOUND_ERROR = "DATA_NOT_FOUND_ERROR"
+    FINANCIAL_SOURCE_ERROR = "FINANCIAL_SOURCE_ERROR"
+    ACCOUNT_ERROR = "ACCOUNT_ERROR"
+    CREDIT_CARD_ERROR = "CREDIT_CARD_ERROR"
+    LOAN_ERROR = "LOAN_ERROR"
+    TRANSACTION_ERROR = "TRANSACTION_ERROR"
+    INVESTMENT_ERROR = "INVESTMENT_ERROR"
+
+
+class Base_Application_Exception(Exception, ABC):
+    def __init__(self, *, details: dict[str, Any], fe_message: str, be_message: str = ""):
+        super().__init__(fe_message)
+        self.details = details
+        self.fe_message = fe_message
+        self.be_message = be_message
+        self.status_code = self.get_status_code()
+        self.error_type = self.get_error_type()
+
+    @classmethod
+    @abstractmethod
+    def get_status_code(cls) -> HTTPStatus:
+        pass
+
+    @classmethod
+    @abstractmethod
+    def get_error_type(cls) -> "ErrorType":
+        pass
