@@ -2,8 +2,17 @@ import asyncio
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 import logging
+import os
+import ssl
 import time
 from typing import Any
+
+import certifi
+
+# Ensure aiohttp/Cloud SQL Connector can locate CA certificates on macOS Python installs
+# where Install Certificates.command has not been run.
+if not os.environ.get("SSL_CERT_FILE") and not ssl.create_default_context().get_ca_certs():
+    os.environ["SSL_CERT_FILE"] = certifi.where()
 
 from google.cloud.sql.connector import Connector, IPTypes, create_async_connector
 
