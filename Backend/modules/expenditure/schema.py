@@ -1,4 +1,9 @@
+from datetime import datetime
 from enum import Enum
+from typing import Optional
+from uuid import UUID
+
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class ExpenseCategory(str, Enum):
@@ -60,7 +65,83 @@ class ExpenseCategory(str, Enum):
     GIFTS_DONATIONS = "GIFTS_DONATIONS"
     FAMILY_SUPPORT = "FAMILY_SUPPORT"
     PET_CARE = "PET_CARE"
+    LENDING = "LENDING"
 
     # 10. Fallback
     CASH_WITHDRAWAL = "CASH_WITHDRAWAL"
     MISCELLANEOUS = "MISCELLANEOUS"
+
+
+class Expenditure_Schema(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    expenditure_category: ExpenseCategory = Field(
+        ..., description="Category of the expenditure"
+    )
+    expenditure_description: str = Field(
+        ...,
+        description="Name or description of the expenditure target (e.g., HDFC EMI, Father, BESCOM)",
+    )
+    is_recurring: bool = Field(
+        ..., description="Whether this is a recurring monthly obligation"
+    )
+    is_active: bool = Field(
+        ..., description="Soft-delete flag to archive completed loans or old bills"
+    )
+    created_at: datetime = Field(
+        ..., description="Date and time when the expenditure was created"
+    )
+    updated_at: datetime = Field(
+        ..., description="Date and time when the expenditure was updated"
+    )
+
+
+class Create_Expenditure(BaseModel):
+    expenditure_category: ExpenseCategory = Field(
+        ...,
+        description="Category of the expenditure",
+        title="Expenditure Category",
+    )
+    expenditure_description: str = Field(
+        ...,
+        description="Name or description of the expenditure target (e.g., HDFC EMI, Father, BESCOM)",
+        title="Expenditure Description",
+        min_length=1,
+        max_length=100,
+    )
+    is_recurring: bool = Field(
+        default=False,
+        description="Whether this is a recurring monthly obligation",
+        title="Is Recurring",
+    )
+    is_active: bool = Field(
+        default=True,
+        description="Soft-delete flag to archive completed loans or old bills",
+        title="Is Active",
+    )
+
+
+class Update_Expenditure(BaseModel):
+    expenditure_category: Optional[ExpenseCategory] = Field(
+        None,
+        description="Category of the expenditure",
+        title="Expenditure Category",
+    )
+    expenditure_description: Optional[str] = Field(
+        None,
+        description="Name or description of the expenditure target (e.g., HDFC EMI, Father, BESCOM)",
+        title="Expenditure Description",
+        min_length=1,
+        max_length=100,
+    )
+    is_recurring: Optional[bool] = Field(
+        None,
+        description="Whether this is a recurring monthly obligation",
+        title="Is Recurring",
+    )
+    is_active: Optional[bool] = Field(
+        None,
+        description="Soft-delete flag to archive completed loans or old bills",
+        title="Is Active",
+    )

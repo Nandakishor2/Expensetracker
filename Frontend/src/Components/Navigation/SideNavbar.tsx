@@ -1,6 +1,6 @@
 import NavItem from "./NavItem";
 import { BsBank } from "react-icons/bs";
-import { FaCreditCard } from "react-icons/fa";
+import { FaCreditCard, FaHandHoldingUsd, FaReceipt } from "react-icons/fa";
 import { FaHandHoldingDollar } from "react-icons/fa6";
 import { LuTrendingUp, LuWallet } from "react-icons/lu";
 import { MdApps, MdDashboard } from "react-icons/md";
@@ -48,6 +48,16 @@ function SideNavbar() {
             <li>
                 <Link to="/investments">
                     <NavItem Icon={LuTrendingUp} name="Investments" onClick={() => {}} />
+                </Link>
+            </li>
+            <li>
+                <Link to="/expenditure">
+                    <NavItem Icon={FaReceipt} name="Expenditure" onClick={() => {}} />
+                </Link>
+            </li>
+            <li>
+                <Link to="/receivables">
+                    <NavItem Icon={FaHandHoldingUsd} name="Receivables" onClick={() => {}} />
                 </Link>
             </li>
         </ul>

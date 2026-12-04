@@ -8,6 +8,7 @@ import { deleteTransaction, getTransactions } from "../API/transactionAPI";
 import { useAPIResponse } from "../Context/APIResponse";
 import { useFinancialSourceOptions } from "../Utils/useFinancialSourceOptions";
 import { useApplicationOptions } from "../Utils/useApplicationOptions";
+import { useExpenditureOptions } from "../Utils/useExpenditureOptions";
 import { getErrorMessage, isNotFoundError } from "../Utils/errorUtils";
 import Button from "../Components/UI/Button";
 
@@ -24,10 +25,16 @@ function Transactions() {
     } = useFinancialSourceOptions();
     const { applicationsMap, applicationOptions, refreshApplications } =
         useApplicationOptions();
+    const { expendituresMap, expenditureOptions, refreshExpenditures } =
+        useExpenditureOptions();
 
     const refreshTransactionsTable = useCallback(async () => {
         try {
-            await Promise.all([refreshFinancialSources(), refreshApplications()]);
+            await Promise.all([
+                refreshFinancialSources(),
+                refreshApplications(),
+                refreshExpenditures(),
+            ]);
             const responseData = await getTransactions({ page: 1, limit: 100 });
             setTransactions(responseData.transactions || []);
             setSelectedTransaction(null);
@@ -38,7 +45,7 @@ function Transactions() {
             setTransactions([]);
             setSelectedTransaction(null);
         }
-    }, [refreshFinancialSources, refreshApplications, showFailure]);
+    }, [refreshFinancialSources, refreshApplications, refreshExpenditures, showFailure]);
 
     const handleDeleteTransaction = useCallback(
         async (transactionId: string) => {
@@ -92,6 +99,7 @@ function Transactions() {
                     existingDetails={selectedTransaction}
                     financialSourceOptions={financialSourceOptions}
                     applicationOptions={applicationOptions}
+                    expenditureOptions={expenditureOptions}
                     refreshTableFunction={refreshTransactionsTable}
                 />
             ) : (
@@ -118,12 +126,14 @@ function Transactions() {
                         <AddTransaction
                             financialSourceOptions={financialSourceOptions}
                             applicationOptions={applicationOptions}
+                            expenditureOptions={expenditureOptions}
                             refreshTableFunction={refreshTransactionsTable}
                         />
                     ) : (
                         <AddMultipleTransactions
                             financialSourceOptions={financialSourceOptions}
                             applicationOptions={applicationOptions}
+                            expenditureOptions={expenditureOptions}
                             refreshTableFunction={refreshTransactionsTable}
                         />
                     )}
@@ -135,6 +145,7 @@ function Transactions() {
                 transactions={transactions}
                 financialSourcesMap={financialSourcesMap}
                 applicationsMap={applicationsMap}
+                expendituresMap={expendituresMap}
                 onEditTransaction={(selected) => setSelectedTransaction(selected)}
                 onDeleteTransaction={handleDeleteTransaction}
             />

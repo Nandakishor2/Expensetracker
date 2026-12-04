@@ -8,21 +8,35 @@ export type TransactionType =
     | "FEE"
     | "INTEREST";
 
+export type TransactionStatus =
+    | "COMPLETED"
+    | "PENDING"
+    | "SCHEDULED"
+    | "FAILED"
+    | "CANCELLED"
+    | "REFUNDED";
+
 export type TransactionDetails = {
     id: string;
     transaction_type: TransactionType;
+    transaction_status: TransactionStatus;
     transaction_amount: number;
     financial_source_id: string;
     application_id: string;
+    expenditure_id: string;
+    transaction_note: string;
     created_at: string;
     updated_at: string;
 };
 
 export type CreateTransaction = {
     transaction_type: TransactionType;
+    transaction_status: TransactionStatus;
     transaction_amount: number;
     financial_source_id: string;
     application_id: string;
+    expenditure_id: string;
+    transaction_note: string;
 };
 
 export type CreateMultipleTransaction = {

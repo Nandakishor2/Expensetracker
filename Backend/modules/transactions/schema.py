@@ -18,12 +18,23 @@ class TransactionType(str, Enum):
     INTEREST = "INTEREST"
 
 
+class TransactionStatus(str, Enum):
+    COMPLETED = "COMPLETED"
+    PENDING = "PENDING"
+    SCHEDULED = "SCHEDULED"
+    FAILED = "FAILED"
+    CANCELLED = "CANCELLED"
+    REFUNDED = "REFUNDED"
+
 class Transaction_Schema(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: UUID
     transaction_type: TransactionType = Field(
         ..., description="Type of transaction"
+    )
+    transaction_status: TransactionStatus = Field(
+        ..., description="Status of the transaction"
     )
     transaction_amount: Decimal = Field(
         ..., description="Transaction amount"
@@ -33,6 +44,12 @@ class Transaction_Schema(BaseModel):
     )
     application_id: UUID = Field(
         ..., description="Foreign key referencing transaction_apps table"
+    )
+    expenditure_id: UUID = Field(
+        ..., description="Foreign key referencing expenditure table"
+    )
+    transaction_note: str = Field(
+        ..., description="Notes for the reason of transaction"
     )
     created_at: datetime = Field(
         ..., description="Date and time when the transaction was created"
@@ -47,6 +64,11 @@ class Create_Transaction(BaseModel):
         default=TransactionType.EXPENSE,
         description="Type of transaction",
         title="Transaction Type",
+    )
+    transaction_status: TransactionStatus = Field(
+        default=TransactionStatus.PENDING,
+        description="Status of the transaction",
+        title="Transaction Status",
     )
     transaction_amount: Decimal = Field(
         ...,
@@ -65,6 +87,18 @@ class Create_Transaction(BaseModel):
         ...,
         description="Foreign key referencing transaction_apps table",
         title="Application ID",
+    )
+    expenditure_id: UUID = Field(
+        ...,
+        description="Foreign key referencing expenditure table",
+        title="Expenditure ID",
+    )
+    transaction_note: str = Field(
+        ...,
+        description="Notes for the reason of transaction",
+        title="Transaction Note",
+        min_length=1,
+        max_length=500,
     )
 
 
@@ -83,6 +117,11 @@ class Update_Transaction(BaseModel):
         description="Type of transaction",
         title="Transaction Type",
     )
+    transaction_status: Optional[TransactionStatus] = Field(
+        None,
+        description="Status of the transaction",
+        title="Transaction Status",
+    )
     transaction_amount: Optional[Decimal] = Field(
         None,
         description="Transaction amount (must be strictly positive)",
@@ -100,4 +139,16 @@ class Update_Transaction(BaseModel):
         None,
         description="Foreign key referencing transaction_apps table",
         title="Application ID",
+    )
+    expenditure_id: Optional[UUID] = Field(
+        None,
+        description="Foreign key referencing expenditure table",
+        title="Expenditure ID",
+    )
+    transaction_note: Optional[str] = Field(
+        None,
+        description="Notes for the reason of transaction",
+        title="Transaction Note",
+        min_length=1,
+        max_length=500,
     )

@@ -10,9 +10,11 @@ from core.settings import settings
 import modules.accounts.model  # noqa: F401 - ensures models are registered in Base.metadata
 import modules.applications.model  # noqa: F401 - ensures models are registered in Base.metadata
 import modules.credit_cards.model  # noqa: F401 - ensures models are registered in Base.metadata
+import modules.expenditure.model  # noqa: F401 - ensures models are registered in Base.metadata
 import modules.financial_sources.model  # noqa: F401 - ensures models are registered in Base.metadata
 import modules.investments.model  # noqa: F401 - ensures models are registered in Base.metadata
 import modules.loans.model  # noqa: F401 - ensures models are registered in Base.metadata
+import modules.recievables.model  # noqa: F401 - ensures models are registered in Base.metadata
 import modules.transactions.model  # noqa: F401 - ensures models are registered in Base.metadata
 
 # this is the Alembic Config object, which provides

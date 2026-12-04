@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { BsBank } from "react-icons/bs";
-import { FaCreditCard } from "react-icons/fa";
+import { FaCreditCard, FaHandHoldingUsd, FaReceipt } from "react-icons/fa";
 import { FaHandHoldingDollar } from "react-icons/fa6";
 import { LuTrendingUp, LuWallet } from "react-icons/lu";
 import { MdApps } from "react-icons/md";
@@ -13,6 +13,8 @@ import { getLoanDetails } from "../API/LoansAPI";
 import { getApplications } from "../API/applicationAPI";
 import { getTransactions } from "../API/transactionAPI";
 import { getInvestments } from "../API/investmentAPI";
+import { getExpenditures } from "../API/expenditureAPI";
+import { getReceivables } from "../API/receivableAPI";
 
 type ModuleSummary = {
     financialSources: number;
@@ -22,6 +24,8 @@ type ModuleSummary = {
     applications: number;
     transactions: number;
     investments: number;
+    expenditures: number;
+    receivables: number;
 };
 
 function Dashboard() {
@@ -33,11 +37,13 @@ function Dashboard() {
         applications: 0,
         transactions: 0,
         investments: 0,
+        expenditures: 0,
+        receivables: 0,
     });
 
     useEffect(() => {
         async function fetchSummary() {
-            const [fsRes, accRes, ccRes, loanRes, appRes, txnRes, invRes] =
+            const [fsRes, accRes, ccRes, loanRes, appRes, txnRes, invRes, expRes, recRes] =
                 await Promise.allSettled([
                     getFinancialSources({ page: 1, limit: 100 }),
                     getAccountDetails({ page: 1, limit: 100 }),
@@ -46,6 +52,8 @@ function Dashboard() {
                     getApplications({ page: 1, limit: 100 }),
                     getTransactions({ page: 1, limit: 100 }),
                     getInvestments({ page: 1, limit: 100 }),
+                    getExpenditures({ page: 1, limit: 100 }),
+                    getReceivables({ page: 1, limit: 100 }),
                 ]);
 
             setCounts({
@@ -63,6 +71,10 @@ function Dashboard() {
                     txnRes.status === "fulfilled" ? txnRes.value.transactions?.length ?? 0 : 0,
                 investments:
                     invRes.status === "fulfilled" ? invRes.value.investments?.length ?? 0 : 0,
+                expenditures:
+                    expRes.status === "fulfilled" ? expRes.value.expenditures?.length ?? 0 : 0,
+                receivables:
+                    recRes.status === "fulfilled" ? recRes.value.receivables?.length ?? 0 : 0,
             });
         }
 
@@ -118,6 +130,20 @@ function Dashboard() {
             to: "/investments",
             Icon: LuTrendingUp,
             description: "Manage investments",
+        },
+        {
+            title: "Expenditure",
+            count: counts.expenditures,
+            to: "/expenditure",
+            Icon: FaReceipt,
+            description: "Manage expenditure targets",
+        },
+        {
+            title: "Receivables",
+            count: counts.receivables,
+            to: "/receivables",
+            Icon: FaHandHoldingUsd,
+            description: "Manage receivables",
         },
     ];
 
