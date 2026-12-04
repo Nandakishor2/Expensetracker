@@ -10,9 +10,11 @@ from exceptions.base import Base_Application_Exception
 from modules.accounts.api import account_router
 from modules.applications.api import transaction_application_router
 from modules.credit_cards.api import credit_card_router
+from modules.expenditure.api import expenditure_router
 from modules.financial_sources.api import financial_source_router
 from modules.investments.api import investment_router
 from modules.loans.api import loan_router
+from modules.recievables.api import receivable_router
 from modules.transactions.api import transaction_router
 
 # Configure logging format and level so DB ping and app logs are cleanly visible in console
@@ -73,3 +75,5 @@ app.include_router(loan_router)
 app.include_router(transaction_application_router)
 app.include_router(transaction_router)
 app.include_router(investment_router)
+app.include_router(expenditure_router)
+app.include_router(receivable_router)

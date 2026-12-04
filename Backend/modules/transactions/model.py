@@ -12,12 +12,13 @@ from sqlalchemy import (
 )
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy.types import DateTime
+from sqlalchemy.types import DateTime,String
 
 from connections.base import Base
 from modules.applications.model import Transaction_Applications
 from modules.financial_sources.model import Financial_Sources
-from .schema import TransactionType
+from modules.expenditure.model import Expenditure
+from .schema import TransactionType,TransactionStatus
 
 
 class Transactions(Base):
@@ -39,6 +40,15 @@ class Transactions(Base):
         nullable=False,
         comment="Type of transaction (INCOME, EXPENSE, TRANSFER, REFUND, etc.)",
     )
+
+    transaction_status : Mapped[TransactionStatus] = mapped_column(
+        SQL_Enum(TransactionStatus,name= "enum_transaction_status"),
+        default=TransactionStatus.PENDING,
+        server_default=TransactionStatus.PENDING.value,
+        nullable=False,
+        comment="transaction status..."
+    )
+
     transaction_amount: Mapped[Decimal] = mapped_column(
         Numeric(12, 2),
         nullable=False,
@@ -58,6 +68,19 @@ class Transactions(Base):
         index=True,
         comment="Foreign key referencing transaction_apps table",
     )
+    expenditure_id : Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("expenditure.id"),
+        nullable=False,
+        index=True,
+        comment="Foreign key expenditure table",
+    )
+
+    transaction_note : Mapped[str] = mapped_column(
+        String(500),
+        nullable=False,
+        comment="Notes for the reason of transaction"
+    )
     # Internal
     created_at: Mapped[datetime] = mapped_column(
         DateTime,
@@ -74,10 +97,14 @@ class Transactions(Base):
         comment="Date and time when the transaction was updated",
     )
 
-    financial_source: Mapped["Financial_Sources"] = relationship("Financial_Sources")
-    transaction_app: Mapped["Transaction_Applications"] = relationship(
+    financial_source: Mapped[Financial_Sources] = relationship("Financial_Sources")
+    transaction_app: Mapped[Transaction_Applications] = relationship(
         "Transaction_Applications"
     )
+
+    expenditure : Mapped[Expenditure] = relationship("Expenditure")
+
+
 
     __table_args__ = (
         PrimaryKeyConstraint("id"),

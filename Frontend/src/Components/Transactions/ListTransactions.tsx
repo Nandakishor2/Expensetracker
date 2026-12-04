@@ -8,6 +8,7 @@ type ListTransactionsProps = {
     transactions: TransactionDetails[];
     financialSourcesMap?: Record<string, string>;
     applicationsMap?: Record<string, string>;
+    expendituresMap?: Record<string, string>;
     onEditTransaction: (selected: TransactionDetails) => void;
     onDeleteTransaction: (transactionId: string) => void;
 };
@@ -16,6 +17,7 @@ function ListTransactions({
     transactions,
     financialSourcesMap = {},
     applicationsMap = {},
+    expendituresMap = {},
     onEditTransaction,
     onDeleteTransaction,
 }: ListTransactionsProps) {
@@ -27,7 +29,10 @@ function ListTransactions({
                         <Text color="primary" size="label">Transaction Type</Text>
                     </th>
                     <th className="px-4 py-3 whitespace-nowrap text-left">
-                        <Text color="primary" size="label">Transaction Amount</Text>
+                        <Text color="primary" size="label">Status</Text>
+                    </th>
+                    <th className="px-4 py-3 whitespace-nowrap text-left">
+                        <Text color="primary" size="label">Amount</Text>
                     </th>
                     <th className="px-4 py-3 whitespace-nowrap text-left">
                         <Text color="primary" size="label">Financial Source</Text>
@@ -36,10 +41,13 @@ function ListTransactions({
                         <Text color="primary" size="label">Application</Text>
                     </th>
                     <th className="px-4 py-3 whitespace-nowrap text-left">
-                        <Text color="primary" size="label">Created At</Text>
+                        <Text color="primary" size="label">Expenditure</Text>
                     </th>
                     <th className="px-4 py-3 whitespace-nowrap text-left">
-                        <Text color="primary" size="label">Updated At</Text>
+                        <Text color="primary" size="label">Note</Text>
+                    </th>
+                    <th className="px-4 py-3 whitespace-nowrap text-left">
+                        <Text color="primary" size="label">Created At</Text>
                     </th>
                     <th className="px-4 py-3 whitespace-nowrap text-left">
                         <Text color="primary" size="label">Actions</Text>
@@ -52,6 +60,9 @@ function ListTransactions({
                         <tr key={row.id}>
                             <td className="px-4 py-3 whitespace-nowrap text-left">
                                 <Text color="primary" size="label">{row.transaction_type}</Text>
+                            </td>
+                            <td className="px-4 py-3 whitespace-nowrap text-left">
+                                <Text color="primary" size="label">{row.transaction_status}</Text>
                             </td>
                             <td className="px-4 py-3 whitespace-nowrap text-left">
                                 <Text color="primary" size="label">{row.transaction_amount}</Text>
@@ -67,10 +78,15 @@ function ListTransactions({
                                 </Text>
                             </td>
                             <td className="px-4 py-3 whitespace-nowrap text-left">
-                                <Text color="primary" size="label">{formatToIST(row.created_at)}</Text>
+                                <Text color="primary" size="label">
+                                    {expendituresMap[row.expenditure_id] || row.expenditure_id}
+                                </Text>
                             </td>
                             <td className="px-4 py-3 whitespace-nowrap text-left">
-                                <Text color="primary" size="label">{formatToIST(row.updated_at)}</Text>
+                                <Text color="primary" size="label">{row.transaction_note}</Text>
+                            </td>
+                            <td className="px-4 py-3 whitespace-nowrap text-left">
+                                <Text color="primary" size="label">{formatToIST(row.created_at)}</Text>
                             </td>
                             <td className="flex gap-4 pt-4 pb-4 px-4">
                                 <button
@@ -94,7 +110,7 @@ function ListTransactions({
                     ))
                 ) : (
                     <tr className="text-center">
-                        <td colSpan={7} className="pt-16 pb-16 text-center">
+                        <td colSpan={9} className="pt-16 pb-16 text-center">
                             <Text color="danger" size="heading">
                                 <h1>There are no transactions to display</h1>
                             </Text>

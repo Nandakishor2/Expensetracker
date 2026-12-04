@@ -10,6 +10,7 @@ import { getErrorMessage } from "../../Utils/errorUtils";
 type AddMultipleTransactionsProps = {
     financialSourceOptions: Record<string, string>;
     applicationOptions: Record<string, string>;
+    expenditureOptions: Record<string, string>;
     refreshTableFunction: () => Promise<void>;
 };
 
@@ -23,9 +24,12 @@ function createEmptyRow(rowKey: number): TransactionRow {
         rowKey,
         data: {
             transaction_type: "EXPENSE",
+            transaction_status: "PENDING",
             transaction_amount: 0,
             financial_source_id: "",
             application_id: "",
+            expenditure_id: "",
+            transaction_note: "",
         },
     };
 }
@@ -33,6 +37,7 @@ function createEmptyRow(rowKey: number): TransactionRow {
 function AddMultipleTransactions({
     financialSourceOptions,
     applicationOptions,
+    expenditureOptions,
     refreshTableFunction,
 }: AddMultipleTransactionsProps) {
     const [nextKey, setNextKey] = useState(2);
@@ -116,6 +121,7 @@ function AddMultipleTransactions({
                             transactionDetails={row.data}
                             financialSourceOptions={financialSourceOptions}
                             applicationOptions={applicationOptions}
+                            expenditureOptions={expenditureOptions}
                             idSuffix={`_${row.rowKey}`}
                             onChange={(e) => handleRowChange(row.rowKey, e)}
                         />

@@ -9,6 +9,8 @@ import Loans from "../Pages/Loans";
 import Applications from "../Pages/Applications";
 import Transactions from "../Pages/Transactions";
 import Investments from "../Pages/Investments";
+import Expenditure from "../Pages/Expenditure";
+import Receivables from "../Pages/Receivables";
 
 function MainActivity() {
     return (
@@ -29,6 +31,8 @@ function MainActivity() {
                     <Route path="/applications" element={<Applications />} />
                     <Route path="/transactions" element={<Transactions />} />
                     <Route path="/investments" element={<Investments />} />
+                    <Route path="/expenditure" element={<Expenditure />} />
+                    <Route path="/receivables" element={<Receivables />} />
                 </Routes>
             </div>
         </div>

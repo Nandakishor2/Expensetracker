@@ -9,19 +9,24 @@ import { getErrorMessage } from "../../Utils/errorUtils";
 type AddTransactionProps = {
     financialSourceOptions: Record<string, string>;
     applicationOptions: Record<string, string>;
+    expenditureOptions: Record<string, string>;
     refreshTableFunction: () => Promise<void>;
 };
 
 const DEFAULT_TRANSACTION_DETAILS: CreateTransaction = {
     transaction_type: "EXPENSE",
+    transaction_status: "PENDING",
     transaction_amount: 0,
     financial_source_id: "",
     application_id: "",
+    expenditure_id: "",
+    transaction_note: "",
 };
 
 function AddTransaction({
     financialSourceOptions,
     applicationOptions,
+    expenditureOptions,
     refreshTableFunction,
 }: AddTransactionProps) {
     const [details, setDetails] = useState<CreateTransaction>(DEFAULT_TRANSACTION_DETAILS);
@@ -52,6 +57,7 @@ function AddTransaction({
                 transactionDetails={details}
                 financialSourceOptions={financialSourceOptions}
                 applicationOptions={applicationOptions}
+                expenditureOptions={expenditureOptions}
                 onChange={(e) => {
                     const { name, value } = e.target;
                     setDetails((prev) => ({ ...prev, [name]: value }));

@@ -10,15 +10,19 @@ type UpdateTransactionProps = {
     existingDetails: TransactionDetails;
     financialSourceOptions: Record<string, string>;
     applicationOptions: Record<string, string>;
+    expenditureOptions: Record<string, string>;
     refreshTableFunction: () => Promise<void>;
 };
 
 function toEditableTransaction(existing: TransactionDetails): CreateTransaction {
     return {
         transaction_type: existing.transaction_type,
+        transaction_status: existing.transaction_status,
         transaction_amount: Number(existing.transaction_amount),
         financial_source_id: existing.financial_source_id,
         application_id: existing.application_id,
+        expenditure_id: existing.expenditure_id,
+        transaction_note: existing.transaction_note,
     };
 }
 
@@ -26,6 +30,7 @@ function UpdateTransaction({
     existingDetails,
     financialSourceOptions,
     applicationOptions,
+    expenditureOptions,
     refreshTableFunction,
 }: UpdateTransactionProps) {
     const [details, setDetails] = useState<CreateTransaction>(() =>
@@ -57,6 +62,7 @@ function UpdateTransaction({
                 transactionDetails={details}
                 financialSourceOptions={financialSourceOptions}
                 applicationOptions={applicationOptions}
+                expenditureOptions={expenditureOptions}
                 onChange={(e) => {
                     const { name, value } = e.target;
                     setDetails((prev) => ({ ...prev, [name]: value }));
