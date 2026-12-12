@@ -12,6 +12,7 @@ import modules.applications.model  # noqa: F401 - ensures models are registered 
 import modules.credit_cards.model  # noqa: F401 - ensures models are registered in Base.metadata
 import modules.expenditure.model  # noqa: F401 - ensures models are registered in Base.metadata
 import modules.financial_sources.model  # noqa: F401 - ensures models are registered in Base.metadata
+import modules.gmail_transaction.model  # noqa: F401 - ensures models are registered in Base.metadata
 import modules.investments.model  # noqa: F401 - ensures models are registered in Base.metadata
 import modules.loans.model  # noqa: F401 - ensures models are registered in Base.metadata
 import modules.recievables.model  # noqa: F401 - ensures models are registered in Base.metadata

@@ -218,3 +218,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+credentials.json
+history_state.json
+token.json
+pubsub_service_account.json

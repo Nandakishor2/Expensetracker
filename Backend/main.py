@@ -4,6 +4,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from modules.pubsub.connection import connect_pubsub,disconnect_pubsub
 
 from connections.postgres import close_database, ping_database
 from exceptions.base import Base_Application_Exception
@@ -12,6 +13,7 @@ from modules.applications.api import transaction_application_router
 from modules.credit_cards.api import credit_card_router
 from modules.expenditure.api import expenditure_router
 from modules.financial_sources.api import financial_source_router
+from modules.gmail_transaction.api import gmail_transaction_router
 from modules.investments.api import investment_router
 from modules.loans.api import loan_router
 from modules.recievables.api import receivable_router
@@ -30,10 +32,12 @@ logger = logging.getLogger("main")
 async def lifespan(app: FastAPI):
     logger.info("Starting application lifespan...")
     await ping_database()
+    subscriber, streaming_pull_future = connect_pubsub()
     logger.info("Startup checks passed. Ready to serve requests.")
     yield
     logger.info("Application shutdown initiated...")
     await close_database()
+    disconnect_pubsub(subscriber, streaming_pull_future)
     logger.info("Application shutdown completed.")
 
 
@@ -77,3 +81,4 @@ app.include_router(transaction_router)
 app.include_router(investment_router)
 app.include_router(expenditure_router)
 app.include_router(receivable_router)
+app.include_router(gmail_transaction_router)
