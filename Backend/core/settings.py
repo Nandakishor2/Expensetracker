@@ -22,5 +22,9 @@ class Settings(BaseSettings):
     DB_USER: str
     DB_PASSWORD: str
 
+    PROJECT_ID : str
+    SUBSCRIPTION_ID : str
+    KEY_PATH : str
+    SERVICE_ACCOUNT : str
 
 settings = Settings()
