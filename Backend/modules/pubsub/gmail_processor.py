@@ -15,6 +15,8 @@ from connections.postgres import AsyncSessionLocal
 from modules.gmail_transaction.db_transaction import create_email_transaction
 from modules.gmail_transaction.schema import Create_Gmail_Transaction
 
+from modules.gmail_transaction.task import task_process_email_transaction
+
 _history_lock = threading.Lock()
 logger = logging.getLogger("uvicorn")
 
@@ -108,7 +110,10 @@ def is_transaction_email(headers: dict, snippet: str) -> bool:
 
 async def _persist_email_transaction(payload: Create_Gmail_Transaction) -> None:
     async with AsyncSessionLocal() as db:
-        await create_email_transaction(payload, db)
+        result = await create_email_transaction(payload, db)
+    
+    task_process_email_transaction.delay(str(result.id))
+
 
 
 def _dispatch_persist(

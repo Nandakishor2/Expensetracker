@@ -21,3 +21,12 @@ class Create_Gmail_Transaction_Error(Gmail_Transaction_Exception,ABC):
     @classmethod
     def get_error_type(cls) -> ErrorType:
         return ErrorType.GMAIL_TRANSACTION_ERROR
+
+class Task_Gmail_Processing_Error(Gmail_Transaction_Exception,ABC):
+    @classmethod
+    def get_status_code(cls) -> HTTPStatus:
+        return HTTPStatus.INTERNAL_SERVER_ERROR
+
+    @classmethod
+    def get_error_type(cls) -> ErrorType:
+        return ErrorType.GMAIL_TRANSACTION_ERROR
