@@ -26,5 +26,9 @@ class Settings(BaseSettings):
     SUBSCRIPTION_ID : str
     KEY_PATH : str
     SERVICE_ACCOUNT : str
+    REDIS_URL : str
+
+    OLLAMA_HOST : str
+    MODEL_NAME : str
 
 settings = Settings()

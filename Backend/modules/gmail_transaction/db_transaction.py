@@ -13,7 +13,7 @@ from .schema import Create_Gmail_Transaction
 
 async def create_email_transaction(
     create_payload: Create_Gmail_Transaction, db: AsyncSession
-) -> Gmail_Transaction:
+) -> Gmail_Outbox_Transaction:
     try:
         gmail_transaction_repository = Gmail_Transaction_Repository(db=db)
         gmail_outbox_transaction_repository = Gmail_Outbox_Transaction_Repository(db=db)
@@ -26,7 +26,7 @@ async def create_email_transaction(
         )
         await db.flush()
 
-        await gmail_outbox_transaction_repository.create_outbox_transaction(
+        result = await gmail_outbox_transaction_repository.create_outbox_transaction(
             request=Gmail_Outbox_Transaction(
                 gmail_transaction_raw_id=new_gmail_transaction.id
             ),
@@ -36,7 +36,7 @@ async def create_email_transaction(
         await db.commit()
         await db.refresh(new_gmail_transaction)
 
-        return new_gmail_transaction
+        return result
     except Exception as e:
         await db.rollback()
         logging.exception("Could not create email transaction record")
