@@ -35,6 +35,13 @@ class ErrorType(Enum):
     GMAIL_TRANSACTION_ERROR = "GMAIL_TRANSACTION_ERROR"
 
 
+    #=============================
+    # Qwen Processing error
+    #=============================
+    OLLAMA_QWEN_PROCESSING_ERROR = "OLLAMA_QWEN_PROCESSING_ERROR"
+    OLLAMA_SERVICE_NOT_AVAILABLE_ERROR = "OLLAMA_SERVICE_NOT_AVAILABLE_ERRO"
+    OLLAMA_RESPONSE_ERROR = "OLLAMA_RESPONSE_ERROR"
+
 class Base_Application_Exception(Exception, ABC):
     def __init__(self, *, details: dict[str, Any], fe_message: str, be_message: str = ""):
         super().__init__(fe_message)
