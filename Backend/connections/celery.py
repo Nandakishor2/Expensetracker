@@ -10,3 +10,5 @@ celery_app = Celery(
     backend=settings.REDIS_URL,
     include=["modules.gmail_transaction.task"],
 )
+
+# celery -A connections.celery.celery_app worker --loglevel=info --pool=solo

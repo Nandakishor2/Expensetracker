@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from modules.pubsub.connection import connect_pubsub,disconnect_pubsub
 
-from connections.postgres import close_database, ping_database
+from connections.postgres import close_database, close_worker_database, ping_database
 from exceptions.base import Base_Application_Exception
 from modules.accounts.api import account_router
 from modules.counter_party.api import counter_party_router
@@ -31,14 +31,20 @@ logger = logging.getLogger("main")
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     logger.info("Starting application lifespan...")
-    await ping_database()
-    subscriber, streaming_pull_future = connect_pubsub()
-    logger.info("Startup checks passed. Ready to serve requests.")
-    yield
-    logger.info("Application shutdown initiated...")
-    await close_database()
-    disconnect_pubsub(subscriber, streaming_pull_future)
-    logger.info("Application shutdown completed.")
+    subscriber = None
+    streaming_pull_future = None
+    try:
+        await ping_database()
+        subscriber, streaming_pull_future = connect_pubsub()
+        logger.info("Startup checks passed. Ready to serve requests.")
+        yield
+    finally:
+        logger.info("Application shutdown initiated...")
+        if subscriber is not None and streaming_pull_future is not None:
+            disconnect_pubsub(subscriber, streaming_pull_future)
+        close_worker_database()
+        await close_database()
+        logger.info("Application shutdown completed.")
 
 
 app = FastAPI(title="Expense Tracker API", lifespan=lifespan)
