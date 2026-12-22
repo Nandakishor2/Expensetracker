@@ -1,11 +1,12 @@
 import asyncio
-from collections.abc import AsyncGenerator
+from collections.abc import AsyncGenerator, Coroutine
 from contextlib import asynccontextmanager
 import logging
 import os
 import ssl
+import threading
 import time
-from typing import Any
+from typing import Any, TypeVar
 
 import certifi
 
@@ -351,3 +352,147 @@ async def get_db_context() -> AsyncGenerator[AsyncSession, None]:
             await session.close()
 
 StandaloneAsyncSessionLocal = get_db_context
+
+
+# ---------------------------------------------------------
+# Background Worker DB Loop (Pub/Sub & Celery, asyncpg only)
+# ---------------------------------------------------------
+
+_T = TypeVar("_T")
+_worker_lock = threading.Lock()
+_worker_loop: asyncio.AbstractEventLoop | None = None
+_worker_thread: threading.Thread | None = None
+_worker_connector: Connector | None = None
+_worker_engine = None
+_WorkerSessionLocal: async_sessionmaker[AsyncSession] | None = None
+
+
+def _ensure_worker_loop() -> asyncio.AbstractEventLoop:
+    """Lazily start a dedicated daemon asyncio event loop for worker threads."""
+    global _worker_loop, _worker_thread
+    with _worker_lock:
+        if _worker_loop is None or _worker_loop.is_closed():
+            loop = asyncio.new_event_loop()
+            ready = threading.Event()
+
+            def _run() -> None:
+                asyncio.set_event_loop(loop)
+                ready.set()
+                loop.run_forever()
+
+            thread = threading.Thread(
+                target=_run, name="cloudsql-worker-loop", daemon=True
+            )
+            thread.start()
+            ready.wait()
+            _worker_loop = loop
+            _worker_thread = thread
+        return _worker_loop
+
+
+async def _get_worker_cloud_sql_connection():
+    """Create a Cloud SQL asyncpg connection bound to the dedicated worker loop."""
+    global _worker_connector
+    if _worker_connector is None:
+        _worker_connector = await create_async_connector(refresh_strategy="LAZY")
+    return await _worker_connector.connect_async(
+        settings.CLOUD_SQL_INSTANCE_CONNECTION_NAME,
+        "asyncpg",
+        user=settings.DB_USER,
+        password=settings.DB_PASSWORD,
+        db=settings.DB_NAME,
+        ip_type=IPTypes.PUBLIC,
+    )
+
+
+def _get_worker_session_factory() -> async_sessionmaker[AsyncSession]:
+    """Lazily create the worker AsyncEngine and session factory."""
+    global _worker_engine, _WorkerSessionLocal
+    if _WorkerSessionLocal is None:
+        _worker_engine = create_async_engine(
+            "postgresql+asyncpg://",
+            echo=bool(settings.DB_LOGS),
+            async_creator=_get_worker_cloud_sql_connection,
+            pool_pre_ping=True,
+            pool_size=settings.DB_POOL_SIZE,
+            max_overflow=settings.DB_MAX_OVERFLOW,
+            pool_timeout=settings.DB_POOL_TIMEOUT,
+            pool_recycle=settings.DB_POOL_RECYCLE,
+        )
+        _WorkerSessionLocal = async_sessionmaker(
+            bind=_worker_engine,
+            class_=AsyncSession,
+            autoflush=False,
+            expire_on_commit=False,
+        )
+    return _WorkerSessionLocal
+
+
+@asynccontextmanager
+async def get_worker_db_context() -> AsyncGenerator[AsyncSession, None]:
+    """Provide a database session bound to the dedicated worker event loop."""
+    session_factory = _get_worker_session_factory()
+    async with session_factory() as session:
+        try:
+            yield session
+        except SQLAlchemyError as exc:
+            await session.rollback()
+            raise translate_db_exception(exc) from exc
+        except Base_Application_Exception:
+            await session.rollback()
+            raise
+        except Exception:
+            await session.rollback()
+            raise
+        finally:
+            await session.close()
+
+
+def run_in_worker_loop(coro: Coroutine[Any, Any, _T]) -> _T:
+    """Execute an async DB coroutine on the dedicated worker loop from any sync thread."""
+    loop = _ensure_worker_loop()
+    future = asyncio.run_coroutine_threadsafe(coro, loop)
+    return future.result()
+
+
+async def _shutdown_worker_resources() -> None:
+    global _worker_connector, _worker_engine, _WorkerSessionLocal
+    if _worker_engine is not None:
+        try:
+            await _worker_engine.dispose()
+        except Exception:
+            pass
+        _worker_engine = None
+        _WorkerSessionLocal = None
+
+    if _worker_connector is not None:
+        try:
+            await _worker_connector.close_async()
+        except Exception:
+            pass
+        _worker_connector = None
+
+
+def close_worker_database() -> None:
+    """Cleanly dispose worker DB engine, Cloud SQL connector, and worker loop."""
+    global _worker_loop, _worker_thread
+    with _worker_lock:
+        loop = _worker_loop
+        thread = _worker_thread
+        if loop is not None and not loop.is_closed():
+            try:
+                future = asyncio.run_coroutine_threadsafe(
+                    _shutdown_worker_resources(), loop
+                )
+                future.result(timeout=5)
+            except Exception:
+                pass
+            loop.call_soon_threadsafe(loop.stop)
+            if thread is not None and thread.is_alive():
+                thread.join(timeout=5)
+            try:
+                loop.close()
+            except Exception:
+                pass
+        _worker_loop = None
+        _worker_thread = None
