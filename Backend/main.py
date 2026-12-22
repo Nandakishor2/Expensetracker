@@ -17,6 +17,7 @@ from modules.journal_entries.api import journal_entry_router
 from modules.ledger.api import ledger_account_router
 from modules.loans.api import loan_router
 from modules.postings.api import posting_router
+from modules.raw_transactions.api import raw_transaction_router
 
 # Configure logging format and level so DB ping and app logs are cleanly visible in console
 logging.basicConfig(
@@ -80,3 +81,4 @@ app.include_router(counter_party_router)
 app.include_router(journal_entry_router)
 app.include_router(posting_router)
 app.include_router(gmail_transaction_router)
+app.include_router(raw_transaction_router)

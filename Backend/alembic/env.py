@@ -16,6 +16,7 @@ import modules.journal_entries.model  # noqa: F401 - ensures models are register
 import modules.ledger.model  # noqa: F401 - ensures models are registered in Base.metadata
 import modules.loans.model  # noqa: F401 - ensures models are registered in Base.metadata
 import modules.postings.model  # noqa: F401 - ensures models are registered in Base.metadata
+import modules.raw_transactions.model  # noqa: F401 - ensures models are registered in Base.metadata
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
