@@ -8,15 +8,15 @@ from connections.base import Base
 from connections.postgres import close_database, engine
 from core.settings import settings
 import modules.accounts.model  # noqa: F401 - ensures models are registered in Base.metadata
-import modules.applications.model  # noqa: F401 - ensures models are registered in Base.metadata
+import modules.counter_party.model  # noqa: F401 - ensures models are registered in Base.metadata
 import modules.credit_cards.model  # noqa: F401 - ensures models are registered in Base.metadata
-import modules.expenditure.model  # noqa: F401 - ensures models are registered in Base.metadata
-import modules.financial_sources.model  # noqa: F401 - ensures models are registered in Base.metadata
 import modules.gmail_transaction.model  # noqa: F401 - ensures models are registered in Base.metadata
 import modules.investments.model  # noqa: F401 - ensures models are registered in Base.metadata
+import modules.journal_entries.model  # noqa: F401 - ensures models are registered in Base.metadata
+import modules.ledger.model  # noqa: F401 - ensures models are registered in Base.metadata
 import modules.loans.model  # noqa: F401 - ensures models are registered in Base.metadata
-import modules.recievables.model  # noqa: F401 - ensures models are registered in Base.metadata
-import modules.transactions.model  # noqa: F401 - ensures models are registered in Base.metadata
+import modules.postings.model  # noqa: F401 - ensures models are registered in Base.metadata
+import modules.raw_transactions.model  # noqa: F401 - ensures models are registered in Base.metadata
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.

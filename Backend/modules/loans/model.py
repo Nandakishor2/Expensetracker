@@ -8,7 +8,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.types import DECIMAL, DateTime, String, Text
 
 from connections.base import Base
-from modules.financial_sources.model import Financial_Sources
+from modules.ledger.model import Ledger_Accounts
 
 
 class Loans(Base):
@@ -44,12 +44,12 @@ class Loans(Base):
         nullable=False,
         comment="Equated monthly installment amount",
     )
-    financial_source_id: Mapped[uuid.UUID] = mapped_column(
+    ledger_account_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),
-        ForeignKey("financial_sources.id"),
+        ForeignKey("ledger_accounts.id"),
         nullable=False,
         index=True,
-        comment="Foreign key referencing financial_sources table",
+        comment="Foreign key referencing ledger_accounts table",
     )
     # Internal
     created_at: Mapped[datetime] = mapped_column(
@@ -67,7 +67,7 @@ class Loans(Base):
         comment="Date and time when the loan was updated",
     )
 
-    financial_source: Mapped["Financial_Sources"] = relationship("Financial_Sources")
+    ledger_account: Mapped["Ledger_Accounts"] = relationship("Ledger_Accounts")
 
     __table_args__ = (
         PrimaryKeyConstraint("id"),

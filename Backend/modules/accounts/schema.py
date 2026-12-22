@@ -14,7 +14,7 @@ class Account_Schema(BaseModel):
     ifscCode: str = Field(..., description="IFSC code of the bank account")
     bankName: str = Field(..., description="Bank name of the account")
     closingBalance: Decimal = Field(..., description="Account closing balance")
-    financial_source_id: UUID = Field(..., description="Foreign key referencing financial_sources table")
+    ledger_account_id: UUID = Field(..., description="Foreign key referencing ledger_accounts table")
     created_at: datetime = Field(..., description="Date and time when the account was created")
     updated_at: datetime = Field(..., description="Date and time when the account was updated")
 
@@ -32,8 +32,8 @@ class Create_Account(BaseModel):
     closingBalance: Decimal = Field(
         ..., description="Account closing balance", title="Closing Balance"
     )
-    financial_source_id: UUID = Field(
-        ..., description="Foreign key referencing financial_sources table", title="Financial Source ID"
+    ledger_account_id: UUID = Field(
+        ..., description="Foreign key referencing ledger_accounts table", title="Ledger Account ID"
     )
 
 
@@ -50,6 +50,6 @@ class Update_Account(BaseModel):
     closingBalance: Optional[Decimal] = Field(
         None, description="Account closing balance", title="Closing Balance"
     )
-    financial_source_id: Optional[UUID] = Field(
-        None, description="Foreign key referencing financial_sources table", title="Financial Source ID"
+    ledger_account_id: Optional[UUID] = Field(
+        None, description="Foreign key referencing ledger_accounts table", title="Ledger Account ID"
     )
