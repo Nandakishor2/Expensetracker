@@ -13,7 +13,7 @@ class Credit_Card_Schema(BaseModel):
     card_number: str = Field(..., description="Credit card number")
     bankName: str = Field(..., description="Issuing bank name")
     credit_limit: Decimal = Field(..., description="Credit card spending limit")
-    financial_source_id: UUID = Field(..., description="Foreign key referencing financial_sources table")
+    ledger_account_id: UUID = Field(..., description="Foreign key referencing ledger_accounts table")
     created_at: datetime = Field(..., description="Date and time when the credit card was created")
     updated_at: datetime = Field(..., description="Date and time when the credit card was updated")
 
@@ -28,8 +28,8 @@ class Create_Credit_Card(BaseModel):
     credit_limit: Decimal = Field(
         ..., description="Credit card spending limit", title="Credit Limit", gt=0
     )
-    financial_source_id: UUID = Field(
-        ..., description="Foreign key referencing financial_sources table", title="Financial Source ID"
+    ledger_account_id: UUID = Field(
+        ..., description="Foreign key referencing ledger_accounts table", title="Ledger Account ID"
     )
 
 
@@ -43,6 +43,6 @@ class Update_Credit_Card(BaseModel):
     credit_limit: Optional[Decimal] = Field(
         None, description="Credit card spending limit", title="Credit Limit", gt=0
     )
-    financial_source_id: Optional[UUID] = Field(
-        None, description="Foreign key referencing financial_sources table", title="Financial Source ID"
+    ledger_account_id: Optional[UUID] = Field(
+        None, description="Foreign key referencing ledger_accounts table", title="Ledger Account ID"
     )

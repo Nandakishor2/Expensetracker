@@ -14,7 +14,7 @@ class Loan_Schema(BaseModel):
     lender_name: str = Field(..., description="Lender or bank name")
     loan_amount: Decimal = Field(..., description="Principal loan amount")
     emi_amount: Decimal = Field(..., description="Equated monthly installment amount")
-    financial_source_id: UUID = Field(..., description="Foreign key referencing financial_sources table")
+    ledger_account_id: UUID = Field(..., description="Foreign key referencing ledger_accounts table")
     created_at: datetime = Field(..., description="Date and time when the loan was created")
     updated_at: datetime = Field(..., description="Date and time when the loan was updated")
 
@@ -32,8 +32,8 @@ class Create_Loan(BaseModel):
     emi_amount: Decimal = Field(
         ..., description="Equated monthly installment amount", title="EMI Amount", gt=0
     )
-    financial_source_id: UUID = Field(
-        ..., description="Foreign key referencing financial_sources table", title="Financial Source ID"
+    ledger_account_id: UUID = Field(
+        ..., description="Foreign key referencing ledger_accounts table", title="Ledger Account ID"
     )
 
 
@@ -50,6 +50,6 @@ class Update_Loan(BaseModel):
     emi_amount: Optional[Decimal] = Field(
         None, description="Equated monthly installment amount", title="EMI Amount", gt=0
     )
-    financial_source_id: Optional[UUID] = Field(
-        None, description="Foreign key referencing financial_sources table", title="Financial Source ID"
+    ledger_account_id: Optional[UUID] = Field(
+        None, description="Foreign key referencing ledger_accounts table", title="Ledger Account ID"
     )

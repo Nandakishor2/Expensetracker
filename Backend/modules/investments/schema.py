@@ -13,8 +13,8 @@ class Investment_Schema(BaseModel):
     investment_number: str = Field(..., description="Investment Account number")
     investment_name: str = Field(..., description="Investment name")
     investment_amount: Decimal = Field(..., description="Investment Amount")
-    financial_source_id: UUID = Field(
-        ..., description="Foreign key referencing financial_sources table"
+    ledger_account_id: UUID = Field(
+        ..., description="Foreign key referencing ledger_accounts table"
     )
     created_at: datetime = Field(
         ..., description="Date and time when the investment was created"
@@ -43,10 +43,10 @@ class Create_Investment(BaseModel):
         title="Investment Amount",
         ge=0,
     )
-    financial_source_id: UUID = Field(
+    ledger_account_id: UUID = Field(
         ...,
-        description="Foreign key referencing financial_sources table",
-        title="Financial Source ID",
+        description="Foreign key referencing ledger_accounts table",
+        title="Ledger Account ID",
     )
 
 
@@ -69,8 +69,8 @@ class Update_Investment(BaseModel):
         title="Investment Amount",
         ge=0,
     )
-    financial_source_id: Optional[UUID] = Field(
+    ledger_account_id: Optional[UUID] = Field(
         None,
-        description="Foreign key referencing financial_sources table",
-        title="Financial Source ID",
+        description="Foreign key referencing ledger_accounts table",
+        title="Ledger Account ID",
     )

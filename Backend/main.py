@@ -9,15 +9,14 @@ from modules.pubsub.connection import connect_pubsub,disconnect_pubsub
 from connections.postgres import close_database, ping_database
 from exceptions.base import Base_Application_Exception
 from modules.accounts.api import account_router
-from modules.applications.api import transaction_application_router
+from modules.counter_party.api import counter_party_router
 from modules.credit_cards.api import credit_card_router
-from modules.expenditure.api import expenditure_router
-from modules.financial_sources.api import financial_source_router
 from modules.gmail_transaction.api import gmail_transaction_router
 from modules.investments.api import investment_router
+from modules.journal_entries.api import journal_entry_router
+from modules.ledger.api import ledger_account_router
 from modules.loans.api import loan_router
-from modules.recievables.api import receivable_router
-from modules.transactions.api import transaction_router
+from modules.postings.api import posting_router
 
 # Configure logging format and level so DB ping and app logs are cleanly visible in console
 logging.basicConfig(
@@ -72,13 +71,12 @@ def default():
     return {"message": "Welcome to Expense Tracker API"}
 
 
-app.include_router(financial_source_router)
 app.include_router(account_router)
 app.include_router(credit_card_router)
 app.include_router(loan_router)
-app.include_router(transaction_application_router)
-app.include_router(transaction_router)
 app.include_router(investment_router)
-app.include_router(expenditure_router)
-app.include_router(receivable_router)
+app.include_router(ledger_account_router)
+app.include_router(counter_party_router)
+app.include_router(journal_entry_router)
+app.include_router(posting_router)
 app.include_router(gmail_transaction_router)
