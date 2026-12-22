@@ -2,14 +2,14 @@ import uuid
 from datetime import date, datetime
 from typing import Any, Optional
 
-from sqlalchemy import ForeignKey, PrimaryKeyConstraint, func
+from sqlalchemy import ForeignKey, PrimaryKeyConstraint, func , Enum as SQL_Enum
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy.types import Date, DateTime, JSON, String, Text
 
 from connections.base import Base
 from modules.counter_party.model import Counter_Party  # noqa: F401
-
+from modules.raw_transactions.schema import Payment_Method
 
 class Journal_Entry(Base):
     __tablename__ = "journal_entries"
@@ -38,10 +38,10 @@ class Journal_Entry(Base):
         comment="Person/Merchant who is involved in the transaction",
     )
 
-    payment_method: Mapped[str] = mapped_column(
-        String(10),
+    payment_method: Mapped[Payment_Method] = mapped_column(
+        SQL_Enum(Payment_Method, name="enum_payment_method"),
         nullable=False,
-        comment="Mode of Payment",
+        comment="Payment method of the transaction",
     )
 
     reference_id: Mapped[Optional[str]] = mapped_column(
