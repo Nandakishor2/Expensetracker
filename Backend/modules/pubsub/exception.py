@@ -1,7 +1,7 @@
 from abc import ABC
 from http import HTTPStatus
 
-from exceptions.Base import Base_Application_Exception, ErrorType
+from exceptions.base import Base_Application_Exception, ErrorType
 
 
 class Pub_Sub_Exception(Base_Application_Exception, ABC):
@@ -13,6 +13,38 @@ class Pub_Sub_Exception(Base_Application_Exception, ABC):
     def get_error_type(cls) -> ErrorType:
         return ErrorType.PUB_SUB_PROCESSING_ERROR
 
+
+class OIDC_Verification_Exception(Pub_Sub_Exception):
+    @classmethod
+    def get_status_code(cls) -> HTTPStatus:
+        return HTTPStatus.UNAUTHORIZED
+
+    @classmethod
+    def get_error_type(cls) -> ErrorType:
+        return ErrorType.OIDC_VERIFICATION_ERROR
+
+
+class Authorization_Exception(Pub_Sub_Exception):
+    @classmethod
+    def get_status_code(cls) -> HTTPStatus:
+        return HTTPStatus.NOT_FOUND
+
+    @classmethod
+    def get_error_type(cls) -> ErrorType:
+        return ErrorType.AUTHORIZATION_ERROR
+
+class Invalid_OIDC_Token_Exception(Pub_Sub_Exception):
+    @classmethod
+    def get_status_code(cls) -> HTTPStatus:
+        return HTTPStatus.NETWORK_AUTHENTICATION_REQUIRED
+
+    @classmethod
+    def get_error_type(cls) -> ErrorType:
+        return ErrorType.INVALID_OIDC_TOKEN_ERROR
+
+
+
+# ========================================================
 
 class Start_History_ID_Expired(Pub_Sub_Exception):
     @classmethod

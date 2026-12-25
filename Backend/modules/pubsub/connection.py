@@ -7,7 +7,7 @@ from google.cloud.pubsub_v1.subscriber.futures import StreamingPullFuture
 from google.oauth2 import service_account
 
 from core.settings import settings
-from exceptions.Base import Base_Application_Exception
+from exceptions.base import Base_Application_Exception
 from modules.pubsub.gmail_processor import process_gmail_notification
 from .exception import (
     Pub_Sub_Exception,

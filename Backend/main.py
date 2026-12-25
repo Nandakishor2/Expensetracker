@@ -4,9 +4,9 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from modules.pubsub.connection import connect_pubsub,disconnect_pubsub
+# from modules.pubsub.connection import connect_pubsub,disconnect_pubsub
 
-from connections.postgres import close_database, close_worker_database, ping_database
+from connections.postgres import close_database, ping_database
 from exceptions.base import Base_Application_Exception
 from modules.accounts.api import account_router
 from modules.counter_party.api import counter_party_router
@@ -35,14 +35,14 @@ async def lifespan(app: FastAPI):
     streaming_pull_future = None
     try:
         await ping_database()
-        subscriber, streaming_pull_future = connect_pubsub()
-        logger.info("Startup checks passed. Ready to serve requests.")
+        # subscriber, streaming_pull_future = connect_pubsub()
+        # logger.info("Startup checks passed. Ready to serve requests.")
         yield
     finally:
         logger.info("Application shutdown initiated...")
-        if subscriber is not None and streaming_pull_future is not None:
-            disconnect_pubsub(subscriber, streaming_pull_future)
-        close_worker_database()
+        # if subscriber is not None and streaming_pull_future is not None:
+        #     disconnect_pubsub(subscriber, streaming_pull_future)
+        # close_worker_database()
         await close_database()
         logger.info("Application shutdown completed.")
 
@@ -76,6 +76,11 @@ async def application_exception_handler(
 @app.get("/")
 def default():
     return {"message": "Welcome to Expense Tracker API"}
+
+
+@app.get("/health")
+def health_check():
+    return {"status": "ok"}
 
 
 app.include_router(account_router)
