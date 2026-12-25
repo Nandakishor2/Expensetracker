@@ -1,7 +1,7 @@
 from abc import ABC
 from http import HTTPStatus
 
-from exceptions.Base import Base_Application_Exception, ErrorType
+from exceptions.base import Base_Application_Exception, ErrorType
 
 
 class Ollama_Qwen_Exception(Base_Application_Exception, ABC):

@@ -17,18 +17,22 @@ class Settings(BaseSettings):
     DB_POOL_TIMEOUT: int = 30
     DB_POOL_RECYCLE: int = 1800
 
-    CLOUD_SQL_INSTANCE_CONNECTION_NAME: str
-    DB_NAME: str
-    DB_USER: str
-    DB_PASSWORD: str
+    CLOUD_SQL_INSTANCE_CONNECTION_NAME: Optional[str] = None
+    DB_NAME: Optional[str] = None
+    DB_USER: Optional[str] = None
+    DB_PASSWORD: Optional[str] = None
 
-    PROJECT_ID : str
-    SUBSCRIPTION_ID : str
-    KEY_PATH : str
-    SERVICE_ACCOUNT : str
-    REDIS_URL : str
+    PROJECT_ID: Optional[str] = None
+    SUBSCRIPTION_ID: Optional[str] = None
+    KEY_PATH: Optional[str] = None
+    SERVICE_ACCOUNT: Optional[str] = None
+    REDIS_URL: Optional[str] = None
 
-    OLLAMA_HOST : str
-    MODEL_NAME : str
+    OLLAMA_HOST: Optional[str] = None
+    MODEL_NAME: Optional[str] = None
+
+    PUBSUB_PUSH_AUDIENCE: Optional[str] = None
+    PUBSUB_PUSH_SA_EMAIL: Optional[str] = None
+
 
 settings = Settings()

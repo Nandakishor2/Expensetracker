@@ -103,18 +103,39 @@ async def get_cloud_sql_connection():
 # SQLAlchemy Engine
 # ---------------------------------------------------------
 
-engine = create_async_engine(
-    "postgresql+asyncpg://",
-    echo=bool(settings.DB_LOGS),
+def _resolve_database_url() -> str | None:
+    """Normalize DATABASE_URL for asyncpg when provided."""
+    if not settings.DATABASE_URL:
+        return None
+    url = settings.DATABASE_URL.strip()
+    if url.startswith("postgresql://"):
+        return url.replace("postgresql://", "postgresql+asyncpg://", 1)
+    if url.startswith("postgres://"):
+        return url.replace("postgres://", "postgresql+asyncpg://", 1)
+    return url
 
-    async_creator=get_cloud_sql_connection,
 
-    pool_pre_ping=True,
-    pool_size=settings.DB_POOL_SIZE,
-    max_overflow=settings.DB_MAX_OVERFLOW,
-    pool_timeout=settings.DB_POOL_TIMEOUT,
-    pool_recycle=settings.DB_POOL_RECYCLE,
-)
+def _build_engine():
+    """Create the SQLAlchemy AsyncEngine using DATABASE_URL or Cloud SQL Connector."""
+    db_url = _resolve_database_url()
+    common_kwargs = {
+        "echo": bool(settings.DB_LOGS),
+        "pool_pre_ping": True,
+        "pool_size": settings.DB_POOL_SIZE,
+        "max_overflow": settings.DB_MAX_OVERFLOW,
+        "pool_timeout": settings.DB_POOL_TIMEOUT,
+        "pool_recycle": settings.DB_POOL_RECYCLE,
+    }
+    if db_url:
+        return create_async_engine(db_url, **common_kwargs)
+    return create_async_engine(
+        "postgresql+asyncpg://",
+        async_creator=get_cloud_sql_connection,
+        **common_kwargs,
+    )
+
+
+engine = _build_engine()
 
 
 # ---------------------------------------------------------
@@ -284,7 +305,9 @@ async def get_db() -> AsyncGenerator[AsyncSession, None]:
 
 async def ping_database() -> None:
     """Verifies connectivity to the database and logs status clearly."""
-    logger.info("🔍 Pinging Cloud SQL database '%s'...", settings.DB_NAME)
+    target_db = settings.DB_NAME or "PostgreSQL"
+    via = "DATABASE_URL" if settings.DATABASE_URL else "Cloud SQL Connector"
+    logger.info("🔍 Pinging database '%s' via %s...", target_db, via)
     start_time = time.perf_counter()
 
     try:
@@ -294,8 +317,9 @@ async def ping_database() -> None:
 
         duration_ms = (time.perf_counter() - start_time) * 1000
         logger.info(
-            "✅ [DB Health Check] Successfully connected to '%s' via Cloud SQL Connector (Response time: %.2f ms)",
-            settings.DB_NAME,
+            "✅ [DB Health Check] Successfully connected to '%s' via %s (Response time: %.2f ms)",
+            target_db,
+            via,
             duration_ms,
         )
 
