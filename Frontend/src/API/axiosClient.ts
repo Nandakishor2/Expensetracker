@@ -2,19 +2,24 @@ import axios, { AxiosError } from "axios";
 
 declare module "axios" {
     export interface AxiosInstance {
-        request<T = any, R = T>(config: import("axios").AxiosRequestConfig): Promise<R>;
-        get<T = any, R = T>(url: string, config?: import("axios").AxiosRequestConfig): Promise<R>;
-        delete<T = any, R = T>(url: string, config?: import("axios").AxiosRequestConfig): Promise<R>;
-        head<T = any, R = T>(url: string, config?: import("axios").AxiosRequestConfig): Promise<R>;
-        options<T = any, R = T>(url: string, config?: import("axios").AxiosRequestConfig): Promise<R>;
-        post<T = any, R = T>(url: string, data?: any, config?: import("axios").AxiosRequestConfig): Promise<R>;
-        put<T = any, R = T>(url: string, data?: any, config?: import("axios").AxiosRequestConfig): Promise<R>;
-        patch<T = any, R = T>(url: string, data?: any, config?: import("axios").AxiosRequestConfig): Promise<R>;
+        request<T = unknown, R = T>(config: import("axios").AxiosRequestConfig): Promise<R>;
+        get<T = unknown, R = T>(url: string, config?: import("axios").AxiosRequestConfig): Promise<R>;
+        delete<T = unknown, R = T>(url: string, config?: import("axios").AxiosRequestConfig): Promise<R>;
+        head<T = unknown, R = T>(url: string, config?: import("axios").AxiosRequestConfig): Promise<R>;
+        options<T = unknown, R = T>(url: string, config?: import("axios").AxiosRequestConfig): Promise<R>;
+        post<T = unknown, R = T>(url: string, data?: unknown, config?: import("axios").AxiosRequestConfig): Promise<R>;
+        put<T = unknown, R = T>(url: string, data?: unknown, config?: import("axios").AxiosRequestConfig): Promise<R>;
+        patch<T = unknown, R = T>(url: string, data?: unknown, config?: import("axios").AxiosRequestConfig): Promise<R>;
     }
 }
 
+const baseURL = import.meta.env.VITE_API_BASE_URL;
+if (!baseURL) {
+    throw new Error("VITE_API_BASE_URL is not configured in the .env file.");
+}
+
 const axiosClient = axios.create({
-    baseURL: "http://localhost:8000",
+    baseURL,
     timeout: 10000,
     headers: {
         "Content-Type": "application/json",
@@ -34,7 +39,9 @@ axiosClient.interceptors.response.use(
             if (data?.message) {
                 errorMessage = data.message;
             } else if (Array.isArray(data?.detail) && data.detail.length > 0) {
-                errorMessage = data.detail.map((d) => d.msg).filter(Boolean).join(", ") || `Error: ${error.response.statusText}`;
+                errorMessage =
+                    data.detail.map((d) => d.msg).filter(Boolean).join(", ") ||
+                    `Error: ${error.response.statusText}`;
             } else if (typeof data?.detail === "string") {
                 errorMessage = data.detail;
             } else {
