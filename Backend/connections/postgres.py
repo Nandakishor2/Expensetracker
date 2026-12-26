@@ -2,20 +2,10 @@ import asyncio
 from collections.abc import AsyncGenerator, Coroutine
 from contextlib import asynccontextmanager
 import logging
-import os
-import ssl
 import threading
 import time
 from typing import Any, TypeVar
-
-import certifi
-
-# Ensure aiohttp/Cloud SQL Connector can locate CA certificates on macOS Python installs
-# where Install Certificates.command has not been run.
-if not os.environ.get("SSL_CERT_FILE") and not ssl.create_default_context().get_ca_certs():
-    os.environ["SSL_CERT_FILE"] = certifi.where()
-
-from google.cloud.sql.connector import Connector, IPTypes, create_async_connector
+from urllib.parse import parse_qs, urlencode, urlparse, urlunparse
 
 from sqlalchemy import text
 from sqlalchemy.exc import (
@@ -58,80 +48,49 @@ logger = logging.getLogger(__name__)
 
 
 # ---------------------------------------------------------
-# Cloud SQL Connector
+# SQLAlchemy Engine (Aiven / DATABASE_URL with asyncpg)
 # ---------------------------------------------------------
 
-_connector: Connector | None = None
-
-
-async def get_connector() -> Connector:
-    """
-    Get or create a Cloud SQL Connector instance bound to the running event loop.
-    Prevents ConnectorLoopError when uvicorn reloads or switches event loops.
-    """
-    global _connector
-    current_loop = asyncio.get_running_loop()
-    if _connector is None or getattr(_connector, "_loop", None) != current_loop:
-        if _connector is not None:
-            try:
-                await _connector.close_async()
-            except Exception:
-                pass
-        _connector = await create_async_connector(
-            refresh_strategy="LAZY",
+def _resolve_database_config() -> tuple[str, dict[str, Any], str]:
+    """Normalize settings.DATABASE_URL for asyncpg and map sslmode to connect_args."""
+    if not settings.DATABASE_URL or not settings.DATABASE_URL.strip():
+        raise RuntimeError(
+            "DATABASE_URL is not set. Configure DATABASE_URL in .env before starting the app."
         )
-    return _connector
 
+    raw_url = settings.DATABASE_URL.strip()
+    if raw_url.startswith("postgres://"):
+        raw_url = raw_url.replace("postgres://", "postgresql+asyncpg://", 1)
+    elif raw_url.startswith("postgresql://"):
+        raw_url = raw_url.replace("postgresql://", "postgresql+asyncpg://", 1)
 
-async def get_cloud_sql_connection():
-    """
-    Create a PostgreSQL connection through Cloud SQL Connector.
-    SQLAlchemy will manage the connection pool.
-    """
-    connector = await get_connector()
-    return await connector.connect_async(
-        settings.CLOUD_SQL_INSTANCE_CONNECTION_NAME,
-        "asyncpg",
-        user=settings.DB_USER,
-        password=settings.DB_PASSWORD,
-        db=settings.DB_NAME,
-        ip_type=IPTypes.PUBLIC,
-    )
+    parsed = urlparse(raw_url)
+    query_params = parse_qs(parsed.query, keep_blank_values=True)
+    connect_args: dict[str, Any] = {}
 
+    if "sslmode" in query_params:
+        sslmode_values = query_params.pop("sslmode")
+        if sslmode_values:
+            connect_args["ssl"] = sslmode_values[-1]
 
-# ---------------------------------------------------------
-# SQLAlchemy Engine
-# ---------------------------------------------------------
-
-def _resolve_database_url() -> str | None:
-    """Normalize DATABASE_URL for asyncpg when provided."""
-    if not settings.DATABASE_URL:
-        return None
-    url = settings.DATABASE_URL.strip()
-    if url.startswith("postgresql://"):
-        return url.replace("postgresql://", "postgresql+asyncpg://", 1)
-    if url.startswith("postgres://"):
-        return url.replace("postgres://", "postgresql+asyncpg://", 1)
-    return url
+    clean_query = urlencode(query_params, doseq=True)
+    clean_url = urlunparse(parsed._replace(query=clean_query))
+    target_db = parsed.path.lstrip("/") or "PostgreSQL"
+    return clean_url, connect_args, target_db
 
 
 def _build_engine():
-    """Create the SQLAlchemy AsyncEngine using DATABASE_URL or Cloud SQL Connector."""
-    db_url = _resolve_database_url()
-    common_kwargs = {
-        "echo": bool(settings.DB_LOGS),
-        "pool_pre_ping": True,
-        "pool_size": settings.DB_POOL_SIZE,
-        "max_overflow": settings.DB_MAX_OVERFLOW,
-        "pool_timeout": settings.DB_POOL_TIMEOUT,
-        "pool_recycle": settings.DB_POOL_RECYCLE,
-    }
-    if db_url:
-        return create_async_engine(db_url, **common_kwargs)
+    """Create a SQLAlchemy AsyncEngine configured for Aiven / asyncpg."""
+    db_url, connect_args, _ = _resolve_database_config()
     return create_async_engine(
-        "postgresql+asyncpg://",
-        async_creator=get_cloud_sql_connection,
-        **common_kwargs,
+        db_url,
+        echo=bool(settings.DB_LOGS),
+        connect_args=connect_args,
+        pool_pre_ping=True,
+        pool_size=settings.DB_POOL_SIZE,
+        max_overflow=settings.DB_MAX_OVERFLOW,
+        pool_timeout=settings.DB_POOL_TIMEOUT,
+        pool_recycle=settings.DB_POOL_RECYCLE,
     )
 
 
@@ -305,8 +264,8 @@ async def get_db() -> AsyncGenerator[AsyncSession, None]:
 
 async def ping_database() -> None:
     """Verifies connectivity to the database and logs status clearly."""
-    target_db = settings.DB_NAME or "PostgreSQL"
-    via = "DATABASE_URL" if settings.DATABASE_URL else "Cloud SQL Connector"
+    _, _, target_db = _resolve_database_config()
+    via = "DATABASE_URL"
     logger.info("🔍 Pinging database '%s' via %s...", target_db, via)
     start_time = time.perf_counter()
 
@@ -333,19 +292,11 @@ async def ping_database() -> None:
 
 
 async def close_database() -> None:
-    """Closes the database engine and the Cloud SQL connector."""
-    global _connector
+    """Closes the database engine cleanly."""
     try:
         await engine.dispose()
     except Exception:
         pass
-
-    if _connector is not None:
-        try:
-            await _connector.close_async()
-        except Exception:
-            pass
-        _connector = None
 
 
 # ---------------------------------------------------------
@@ -386,7 +337,6 @@ _T = TypeVar("_T")
 _worker_lock = threading.Lock()
 _worker_loop: asyncio.AbstractEventLoop | None = None
 _worker_thread: threading.Thread | None = None
-_worker_connector: Connector | None = None
 _worker_engine = None
 _WorkerSessionLocal: async_sessionmaker[AsyncSession] | None = None
 
@@ -405,7 +355,7 @@ def _ensure_worker_loop() -> asyncio.AbstractEventLoop:
                 loop.run_forever()
 
             thread = threading.Thread(
-                target=_run, name="cloudsql-worker-loop", daemon=True
+                target=_run, name="db-worker-loop", daemon=True
             )
             thread.start()
             ready.wait()
@@ -414,35 +364,11 @@ def _ensure_worker_loop() -> asyncio.AbstractEventLoop:
         return _worker_loop
 
 
-async def _get_worker_cloud_sql_connection():
-    """Create a Cloud SQL asyncpg connection bound to the dedicated worker loop."""
-    global _worker_connector
-    if _worker_connector is None:
-        _worker_connector = await create_async_connector(refresh_strategy="LAZY")
-    return await _worker_connector.connect_async(
-        settings.CLOUD_SQL_INSTANCE_CONNECTION_NAME,
-        "asyncpg",
-        user=settings.DB_USER,
-        password=settings.DB_PASSWORD,
-        db=settings.DB_NAME,
-        ip_type=IPTypes.PUBLIC,
-    )
-
-
 def _get_worker_session_factory() -> async_sessionmaker[AsyncSession]:
     """Lazily create the worker AsyncEngine and session factory."""
     global _worker_engine, _WorkerSessionLocal
     if _WorkerSessionLocal is None:
-        _worker_engine = create_async_engine(
-            "postgresql+asyncpg://",
-            echo=bool(settings.DB_LOGS),
-            async_creator=_get_worker_cloud_sql_connection,
-            pool_pre_ping=True,
-            pool_size=settings.DB_POOL_SIZE,
-            max_overflow=settings.DB_MAX_OVERFLOW,
-            pool_timeout=settings.DB_POOL_TIMEOUT,
-            pool_recycle=settings.DB_POOL_RECYCLE,
-        )
+        _worker_engine = _build_engine()
         _WorkerSessionLocal = async_sessionmaker(
             bind=_worker_engine,
             class_=AsyncSession,
@@ -480,7 +406,7 @@ def run_in_worker_loop(coro: Coroutine[Any, Any, _T]) -> _T:
 
 
 async def _shutdown_worker_resources() -> None:
-    global _worker_connector, _worker_engine, _WorkerSessionLocal
+    global _worker_engine, _WorkerSessionLocal
     if _worker_engine is not None:
         try:
             await _worker_engine.dispose()
@@ -489,16 +415,9 @@ async def _shutdown_worker_resources() -> None:
         _worker_engine = None
         _WorkerSessionLocal = None
 
-    if _worker_connector is not None:
-        try:
-            await _worker_connector.close_async()
-        except Exception:
-            pass
-        _worker_connector = None
-
 
 def close_worker_database() -> None:
-    """Cleanly dispose worker DB engine, Cloud SQL connector, and worker loop."""
+    """Cleanly dispose worker DB engine and worker loop."""
     global _worker_loop, _worker_thread
     with _worker_lock:
         loop = _worker_loop
