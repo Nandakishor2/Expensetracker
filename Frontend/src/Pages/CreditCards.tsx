@@ -5,18 +5,18 @@ import ListCreditCards from "../Components/CreditCards/ListCreditCards";
 import type { CreditCardDetails } from "../Components/CreditCards/Types";
 import { deleteCreditCard, getCreditCards } from "../API/creditCardAPI";
 import { useAPIResponse } from "../Context/APIResponse";
-import { useFinancialSourceOptions } from "../Utils/useFinancialSourceOptions";
+import { useLedgerAccountOptions } from "../Utils/useLedgerAccountOptions";
 import { getErrorMessage, isNotFoundError } from "../Utils/errorUtils";
 
 function CreditCards() {
     const [creditCards, setCreditCards] = useState<CreditCardDetails[]>([]);
     const [selectedCreditCard, setSelectedCreditCard] = useState<CreditCardDetails | null>(null);
     const { showSuccess, showFailure } = useAPIResponse();
-    const { financialSourcesMap, refreshFinancialSources } = useFinancialSourceOptions();
+    const { ledgerAccountsMap, refreshLedgerAccounts } = useLedgerAccountOptions();
 
     const refreshCreditCardsTable = useCallback(async () => {
         try {
-            await refreshFinancialSources();
+            await refreshLedgerAccounts();
             const responseData = await getCreditCards({ page: 1, limit: 100 });
             setCreditCards(responseData.credit_cards || []);
             setSelectedCreditCard(null);
@@ -27,7 +27,7 @@ function CreditCards() {
             setCreditCards([]);
             setSelectedCreditCard(null);
         }
-    }, [refreshFinancialSources, showFailure]);
+    }, [refreshLedgerAccounts, showFailure]);
 
     const handleDeleteCreditCard = useCallback(
         async (creditCardId: string) => {
@@ -90,7 +90,7 @@ function CreditCards() {
             <hr className="mt-4 mb-2" />
             <ListCreditCards
                 creditCards={creditCards}
-                financialSourcesMap={financialSourcesMap}
+                ledgerAccountsMap={ledgerAccountsMap}
                 onEditCreditCard={(selected) => setSelectedCreditCard(selected)}
                 onDeleteCreditCard={handleDeleteCreditCard}
             />

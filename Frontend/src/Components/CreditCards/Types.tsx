@@ -3,7 +3,7 @@ export type CreditCardDetails = {
     card_number: string;
     bankName: string;
     credit_limit: number;
-    financial_source_id: string;
+    ledger_account_id: string;
     created_at: string;
     updated_at: string;
 };
@@ -12,7 +12,7 @@ export type CreateCreditCard = {
     card_number: string;
     bankName: string;
     credit_limit: number;
-    financial_source_id: string;
+    ledger_account_id: string;
 };
 
 export type UpdateCreditCard = Partial<CreateCreditCard>;

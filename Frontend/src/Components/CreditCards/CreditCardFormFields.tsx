@@ -2,7 +2,7 @@ import type { ChangeEvent } from "react";
 import SelectGroup from "../Forms/SelectGroup";
 import TextGroup from "../Forms/TextGroup";
 import type { CreateCreditCard } from "./Types";
-import { useFinancialSourceOptions } from "../../Utils/useFinancialSourceOptions";
+import { useLedgerAccountOptions } from "../../Utils/useLedgerAccountOptions";
 
 type CreditCardFormFieldsProps = {
     creditCardDetails: CreateCreditCard;
@@ -10,7 +10,7 @@ type CreditCardFormFieldsProps = {
 };
 
 function CreditCardFormFields({ creditCardDetails, onChange }: CreditCardFormFieldsProps) {
-    const { financialSourceOptions } = useFinancialSourceOptions();
+    const { ledgerAccountOptions } = useLedgerAccountOptions();
 
     return (
         <>
@@ -47,11 +47,11 @@ function CreditCardFormFields({ creditCardDetails, onChange }: CreditCardFormFie
             </div>
             <div className="sm:col-span-3">
                 <SelectGroup
-                    id="drpCreditCardFinancialSource"
-                    name="financial_source_id"
-                    labelName="FINANCIAL SOURCE"
-                    value={creditCardDetails.financial_source_id}
-                    dropdownItems={financialSourceOptions}
+                    id="drpCreditCardLedgerId"
+                    name="ledger_account_id"
+                    labelName="LEDGER ACCOUNT"
+                    value={creditCardDetails.ledger_account_id}
+                    dropdownItems={ledgerAccountOptions}
                     onChange={onChange}
                 />
             </div>

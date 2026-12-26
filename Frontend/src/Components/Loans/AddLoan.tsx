@@ -16,7 +16,7 @@ function AddLoan({ refreshTableFunction }: AddLoanProps) {
         lender_name: "",
         loan_amount: 0,
         emi_amount: 0,
-        financial_source_id: "",
+        ledger_account_id: "",
     };
 
     const [loanDetails, setLoanDetails] = useState<CreateLoan>(defaultLoanDetails);

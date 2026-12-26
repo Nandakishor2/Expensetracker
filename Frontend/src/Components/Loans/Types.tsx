@@ -4,7 +4,7 @@ export type LoanDetails = {
     lender_name: string;
     loan_amount: number;
     emi_amount: number;
-    financial_source_id: string;
+    ledger_account_id: string;
     created_at: string;
     updated_at: string;
 };
@@ -14,7 +14,7 @@ export type CreateLoan = {
     lender_name: string;
     loan_amount: number;
     emi_amount: number;
-    financial_source_id: string;
+    ledger_account_id: string;
 };
 
 export type UpdateLoan = Partial<CreateLoan>;

@@ -17,7 +17,7 @@ function toEditableLoan(existing: LoanDetails): CreateLoan {
         lender_name: existing.lender_name,
         loan_amount: Number(existing.loan_amount),
         emi_amount: Number(existing.emi_amount),
-        financial_source_id: existing.financial_source_id,
+        ledger_account_id: existing.ledger_account_id,
     };
 }
 

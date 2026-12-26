@@ -16,7 +16,7 @@ function toEditableCreditCard(existing: CreditCardDetails): CreateCreditCard {
         card_number: existing.card_number,
         bankName: existing.bankName,
         credit_limit: Number(existing.credit_limit),
-        financial_source_id: existing.financial_source_id,
+        ledger_account_id: existing.ledger_account_id,
     };
 }
 

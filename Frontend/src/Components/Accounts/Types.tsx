@@ -4,7 +4,7 @@ export type AccountDetails = {
     ifscCode: string;
     bankName: string;
     closingBalance: number;
-    financial_source_id: string;
+    ledger_account_id: string;
     created_at: string;
     updated_at: string;
 };
@@ -14,7 +14,7 @@ export type CreateAccount = {
     ifscCode: string;
     bankName: string;
     closingBalance: number;
-    financial_source_id: string;
+    ledger_account_id: string;
 };
 
 export type UpdateAccount = Partial<CreateAccount>;

@@ -2,7 +2,7 @@ import type { ChangeEvent } from "react";
 import SelectGroup from "../Forms/SelectGroup";
 import TextGroup from "../Forms/TextGroup";
 import type { CreateAccount } from "./Types";
-import { useFinancialSourceOptions } from "../../Utils/useFinancialSourceOptions";
+import { useLedgerAccountOptions } from "../../Utils/useLedgerAccountOptions";
 
 type AccountFormFieldsProps = {
     accountDetails: CreateAccount;
@@ -10,7 +10,7 @@ type AccountFormFieldsProps = {
 };
 
 function AccountFormFields({ accountDetails, onChange }: AccountFormFieldsProps) {
-    const { financialSourceOptions } = useFinancialSourceOptions();
+    const { ledgerAccountOptions } = useLedgerAccountOptions();
 
     return (
         <>
@@ -36,11 +36,11 @@ function AccountFormFields({ accountDetails, onChange }: AccountFormFieldsProps)
             </div>
             <div className="sm:col-span-4">
                 <SelectGroup
-                    id="drpFinancialSourceId"
-                    name="financial_source_id"
-                    labelName="FINANCIAL SOURCE"
-                    value={accountDetails.financial_source_id}
-                    dropdownItems={financialSourceOptions}
+                    id="drpAccountLedgerId"
+                    name="ledger_account_id"
+                    labelName="LEDGER ACCOUNT"
+                    value={accountDetails.ledger_account_id}
+                    dropdownItems={ledgerAccountOptions}
                     onChange={onChange}
                 />
             </div>

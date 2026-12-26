@@ -17,7 +17,7 @@ function toEditableAccount(existing: AccountDetails): CreateAccount {
         ifscCode: existing.ifscCode,
         bankName: existing.bankName,
         closingBalance: Number(existing.closingBalance),
-        financial_source_id: existing.financial_source_id,
+        ledger_account_id: existing.ledger_account_id,
     };
 }
 

@@ -7,7 +7,7 @@ import type {
     UpdateInvestmentStatusResponse,
     DeleteInvestmentResponse,
 } from "../Components/Investments/Types";
-import type { PaginationParams } from "./financialSourceAPI";
+import type { PaginationParams } from "./types";
 
 export async function getInvestments(
     params?: PaginationParams

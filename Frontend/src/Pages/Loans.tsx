@@ -5,18 +5,18 @@ import ListLoans from "../Components/Loans/ListLoans";
 import type { LoanDetails } from "../Components/Loans/Types";
 import { deleteLoanDetails, getLoanDetails } from "../API/LoansAPI";
 import { useAPIResponse } from "../Context/APIResponse";
-import { useFinancialSourceOptions } from "../Utils/useFinancialSourceOptions";
+import { useLedgerAccountOptions } from "../Utils/useLedgerAccountOptions";
 import { getErrorMessage, isNotFoundError } from "../Utils/errorUtils";
 
 function Loans() {
     const [loanList, setLoanList] = useState<LoanDetails[]>([]);
     const [selectedLoan, setSelectedLoan] = useState<LoanDetails | null>(null);
     const { showSuccess, showFailure } = useAPIResponse();
-    const { financialSourcesMap, refreshFinancialSources } = useFinancialSourceOptions();
+    const { ledgerAccountsMap, refreshLedgerAccounts } = useLedgerAccountOptions();
 
     const refreshLoansTable = useCallback(async () => {
         try {
-            await refreshFinancialSources();
+            await refreshLedgerAccounts();
             const responseData = await getLoanDetails({ page: 1, limit: 100 });
             setLoanList(responseData.loans || []);
             setSelectedLoan(null);
@@ -27,7 +27,7 @@ function Loans() {
             setLoanList([]);
             setSelectedLoan(null);
         }
-    }, [refreshFinancialSources, showFailure]);
+    }, [refreshLedgerAccounts, showFailure]);
 
     const deleteLoan = useCallback(
         async (loanId: string) => {
@@ -88,7 +88,7 @@ function Loans() {
             <hr className="mt-4 mb-2" />
             <ListLoans
                 loanDetailsList={loanList}
-                financialSourcesMap={financialSourcesMap}
+                ledgerAccountsMap={ledgerAccountsMap}
                 onEditLoan={(loan) => setSelectedLoan(loan)}
                 onDeleteLoan={deleteLoan}
             />

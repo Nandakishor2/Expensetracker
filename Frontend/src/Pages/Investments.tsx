@@ -5,7 +5,7 @@ import ListInvestments from "../Components/Investments/ListInvestments";
 import type { InvestmentDetails } from "../Components/Investments/Types";
 import { deleteInvestment, getInvestments } from "../API/investmentAPI";
 import { useAPIResponse } from "../Context/APIResponse";
-import { useFinancialSourceOptions } from "../Utils/useFinancialSourceOptions";
+import { useLedgerAccountOptions } from "../Utils/useLedgerAccountOptions";
 import { getErrorMessage, isNotFoundError } from "../Utils/errorUtils";
 
 function Investments() {
@@ -13,11 +13,11 @@ function Investments() {
     const [selectedInvestment, setSelectedInvestment] =
         useState<InvestmentDetails | null>(null);
     const { showSuccess, showFailure } = useAPIResponse();
-    const { financialSourcesMap, refreshFinancialSources } = useFinancialSourceOptions();
+    const { ledgerAccountsMap, refreshLedgerAccounts } = useLedgerAccountOptions();
 
     const refreshInvestmentsTable = useCallback(async () => {
         try {
-            await refreshFinancialSources();
+            await refreshLedgerAccounts();
             const responseData = await getInvestments({ page: 1, limit: 100 });
             setInvestments(responseData.investments || []);
             setSelectedInvestment(null);
@@ -28,7 +28,7 @@ function Investments() {
             setInvestments([]);
             setSelectedInvestment(null);
         }
-    }, [refreshFinancialSources, showFailure]);
+    }, [refreshLedgerAccounts, showFailure]);
 
     const handleDeleteInvestment = useCallback(
         async (investmentId: string) => {
@@ -91,7 +91,7 @@ function Investments() {
             <hr className="mt-4 mb-2" />
             <ListInvestments
                 investments={investments}
-                financialSourcesMap={financialSourcesMap}
+                ledgerAccountsMap={ledgerAccountsMap}
                 onEditInvestment={(selected) => setSelectedInvestment(selected)}
                 onDeleteInvestment={handleDeleteInvestment}
             />

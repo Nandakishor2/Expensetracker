@@ -5,14 +5,14 @@ import type { AccountDetails } from "./Types";
 
 type AccountListProps = {
     accountDetails: AccountDetails[];
-    financialSourcesMap?: Record<string, string>;
+    ledgerAccountsMap?: Record<string, string>;
     onEditAccount: (selectedAccount: AccountDetails) => void;
     onDeleteAccount: (accountId: string) => void;
 };
 
 function ListAccounts({
     accountDetails,
-    financialSourcesMap = {},
+    ledgerAccountsMap = {},
     onEditAccount,
     onDeleteAccount,
 }: AccountListProps) {
@@ -33,7 +33,7 @@ function ListAccounts({
                         <Text color="primary" size="label">Closing Balance</Text>
                     </th>
                     <th className="px-4 py-3 whitespace-nowrap text-left">
-                        <Text color="primary" size="label">Financial Source</Text>
+                        <Text color="primary" size="label">Ledger Account</Text>
                     </th>
                     <th className="px-4 py-3 whitespace-nowrap text-left">
                         <Text color="primary" size="label">Actions</Text>
@@ -58,7 +58,7 @@ function ListAccounts({
                             </td>
                             <td className="px-4 py-3 whitespace-nowrap text-left">
                                 <Text color="primary" size="label">
-                                    {financialSourcesMap[row.financial_source_id] || row.financial_source_id}
+                                    {ledgerAccountsMap[row.ledger_account_id] || row.ledger_account_id}
                                 </Text>
                             </td>
                             <td className="flex gap-4 pt-4 pb-4 px-4">

@@ -16,7 +16,7 @@ function toEditableInvestment(existing: InvestmentDetails): CreateInvestment {
         investment_number: existing.investment_number,
         investment_name: existing.investment_name,
         investment_amount: Number(existing.investment_amount),
-        financial_source_id: existing.financial_source_id,
+        ledger_account_id: existing.ledger_account_id,
     };
 }
 

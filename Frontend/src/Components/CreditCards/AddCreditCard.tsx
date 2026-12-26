@@ -15,7 +15,7 @@ function AddCreditCard({ refreshTableFunction }: AddCreditCardProps) {
         card_number: "",
         bankName: "",
         credit_limit: 0,
-        financial_source_id: "",
+        ledger_account_id: "",
     };
 
     const [details, setDetails] = useState<CreateCreditCard>(defaultDetails);

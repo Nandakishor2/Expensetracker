@@ -5,18 +5,18 @@ import ListAccounts from "../Components/Accounts/ListAccounts";
 import type { AccountDetails } from "../Components/Accounts/Types";
 import { deleteAccountDetails, getAccountDetails } from "../API/accountAPI";
 import { useAPIResponse } from "../Context/APIResponse";
-import { useFinancialSourceOptions } from "../Utils/useFinancialSourceOptions";
+import { useLedgerAccountOptions } from "../Utils/useLedgerAccountOptions";
 import { getErrorMessage, isNotFoundError } from "../Utils/errorUtils";
 
 function Accounts() {
     const [accountDetailsList, setAccountDetailsList] = useState<AccountDetails[]>([]);
     const [selectedAccount, setSelectedAccount] = useState<AccountDetails | null>(null);
     const { showSuccess, showFailure } = useAPIResponse();
-    const { financialSourcesMap, refreshFinancialSources } = useFinancialSourceOptions();
+    const { ledgerAccountsMap, refreshLedgerAccounts } = useLedgerAccountOptions();
 
     const refreshAccountsTable = useCallback(async () => {
         try {
-            await refreshFinancialSources();
+            await refreshLedgerAccounts();
             const responseData = await getAccountDetails({ page: 1, limit: 100 });
             setAccountDetailsList(responseData.accounts || []);
             setSelectedAccount(null);
@@ -27,7 +27,7 @@ function Accounts() {
             setAccountDetailsList([]);
             setSelectedAccount(null);
         }
-    }, [refreshFinancialSources, showFailure]);
+    }, [refreshLedgerAccounts, showFailure]);
 
     const deleteAccount = useCallback(
         async (accountId: string) => {
@@ -88,7 +88,7 @@ function Accounts() {
             <hr className="mt-4 mb-2" />
             <ListAccounts
                 accountDetails={accountDetailsList}
-                financialSourcesMap={financialSourcesMap}
+                ledgerAccountsMap={ledgerAccountsMap}
                 onEditAccount={(accountDetails) => setSelectedAccount(accountDetails)}
                 onDeleteAccount={deleteAccount}
             />

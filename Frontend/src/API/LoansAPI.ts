@@ -7,7 +7,7 @@ import type {
     UpdateLoanStatusResponse,
     DeleteLoanResponse,
 } from "../Components/Loans/Types";
-import type { PaginationParams } from "./financialSourceAPI";
+import type { PaginationParams } from "./types";
 
 export async function getLoanDetails(params?: PaginationParams): Promise<GetLoanDetailsResponse> {
     return axiosClient.get("/api/loan/", { params });

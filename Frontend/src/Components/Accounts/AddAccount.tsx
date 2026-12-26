@@ -16,7 +16,7 @@ function AddAccount({ refreshTableFunction }: AddAccountProps) {
         ifscCode: "",
         bankName: "",
         closingBalance: 0,
-        financial_source_id: "",
+        ledger_account_id: "",
     };
 
     const [accountDetails, setAccountDetails] = useState<CreateAccount>(defaultAccountDetails);

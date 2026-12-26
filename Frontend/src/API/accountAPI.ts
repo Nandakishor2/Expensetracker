@@ -7,7 +7,7 @@ import type {
     UpdateAccountStatusResponse,
     DeleteAccountResponse,
 } from "../Components/Accounts/Types";
-import type { PaginationParams } from "./financialSourceAPI";
+import type { PaginationParams } from "./types";
 
 export async function getAccountDetails(params?: PaginationParams): Promise<GetAccountDetailsResponse> {
     return axiosClient.get("/api/account/", { params });

@@ -1,80 +1,104 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { BsBank } from "react-icons/bs";
-import { FaCreditCard, FaHandHoldingUsd, FaReceipt } from "react-icons/fa";
+import { BsBank, BsJournalText } from "react-icons/bs";
+import { FaCreditCard, FaEnvelope, FaUsers } from "react-icons/fa";
 import { FaHandHoldingDollar } from "react-icons/fa6";
-import { LuTrendingUp, LuWallet } from "react-icons/lu";
-import { MdApps } from "react-icons/md";
-import { TbTransactionRupee } from "react-icons/tb";
-import { getFinancialSources } from "../API/financialSourceAPI";
+import { LuBookOpen, LuTrendingUp } from "react-icons/lu";
+import { MdPostAdd } from "react-icons/md";
+import { TbDatabaseImport } from "react-icons/tb";
+import { getHealthStatus } from "../API/healthAPI";
+import { getLedgerAccounts } from "../API/ledgerAccountAPI";
 import { getAccountDetails } from "../API/accountAPI";
 import { getCreditCards } from "../API/creditCardAPI";
 import { getLoanDetails } from "../API/LoansAPI";
-import { getApplications } from "../API/applicationAPI";
-import { getTransactions } from "../API/transactionAPI";
 import { getInvestments } from "../API/investmentAPI";
-import { getExpenditures } from "../API/expenditureAPI";
-import { getReceivables } from "../API/receivableAPI";
+import { getCounterParties } from "../API/counterPartyAPI";
+import { getJournalEntries } from "../API/journalEntryAPI";
+import { getPostings } from "../API/postingAPI";
+import { getGmailTransactions } from "../API/gmailTransactionAPI";
+import { getRawTransactions } from "../API/rawTransactionAPI";
 
 type ModuleSummary = {
-    financialSources: number;
+    ledgerAccounts: number;
     accounts: number;
     creditCards: number;
     loans: number;
-    applications: number;
-    transactions: number;
     investments: number;
-    expenditures: number;
-    receivables: number;
+    counterParties: number;
+    journalEntries: number;
+    postings: number;
+    gmailTransactions: number;
+    rawTransactions: number;
 };
 
 function Dashboard() {
+    const [apiHealthy, setApiHealthy] = useState<boolean | null>(null);
     const [counts, setCounts] = useState<ModuleSummary>({
-        financialSources: 0,
+        ledgerAccounts: 0,
         accounts: 0,
         creditCards: 0,
         loans: 0,
-        applications: 0,
-        transactions: 0,
         investments: 0,
-        expenditures: 0,
-        receivables: 0,
+        counterParties: 0,
+        journalEntries: 0,
+        postings: 0,
+        gmailTransactions: 0,
+        rawTransactions: 0,
     });
 
     useEffect(() => {
         async function fetchSummary() {
-            const [fsRes, accRes, ccRes, loanRes, appRes, txnRes, invRes, expRes, recRes] =
-                await Promise.allSettled([
-                    getFinancialSources({ page: 1, limit: 100 }),
-                    getAccountDetails({ page: 1, limit: 100 }),
-                    getCreditCards({ page: 1, limit: 100 }),
-                    getLoanDetails({ page: 1, limit: 100 }),
-                    getApplications({ page: 1, limit: 100 }),
-                    getTransactions({ page: 1, limit: 100 }),
-                    getInvestments({ page: 1, limit: 100 }),
-                    getExpenditures({ page: 1, limit: 100 }),
-                    getReceivables({ page: 1, limit: 100 }),
-                ]);
+            const [
+                healthRes,
+                laRes,
+                accRes,
+                ccRes,
+                loanRes,
+                invRes,
+                cpRes,
+                jeRes,
+                postRes,
+                gmailRes,
+                rawRes,
+            ] = await Promise.allSettled([
+                getHealthStatus(),
+                getLedgerAccounts({ page: 1, limit: 100 }),
+                getAccountDetails({ page: 1, limit: 100 }),
+                getCreditCards({ page: 1, limit: 100 }),
+                getLoanDetails({ page: 1, limit: 100 }),
+                getInvestments({ page: 1, limit: 100 }),
+                getCounterParties({ page: 1, limit: 100 }),
+                getJournalEntries({ page: 1, limit: 100 }),
+                getPostings({ page: 1, limit: 100 }),
+                getGmailTransactions({ page: 1, limit: 100 }),
+                getRawTransactions({ page: 1, limit: 100 }),
+            ]);
+
+            setApiHealthy(
+                healthRes.status === "fulfilled" && healthRes.value.status === "ok"
+            );
 
             setCounts({
-                financialSources:
-                    fsRes.status === "fulfilled" ? fsRes.value.financial_sources?.length ?? 0 : 0,
+                ledgerAccounts:
+                    laRes.status === "fulfilled" ? laRes.value.ledger_accounts?.length ?? 0 : 0,
                 accounts: accRes.status === "fulfilled" ? accRes.value.accounts?.length ?? 0 : 0,
                 creditCards:
                     ccRes.status === "fulfilled" ? ccRes.value.credit_cards?.length ?? 0 : 0,
                 loans: loanRes.status === "fulfilled" ? loanRes.value.loans?.length ?? 0 : 0,
-                applications:
-                    appRes.status === "fulfilled"
-                        ? appRes.value.transaction_applications?.length ?? 0
-                        : 0,
-                transactions:
-                    txnRes.status === "fulfilled" ? txnRes.value.transactions?.length ?? 0 : 0,
                 investments:
                     invRes.status === "fulfilled" ? invRes.value.investments?.length ?? 0 : 0,
-                expenditures:
-                    expRes.status === "fulfilled" ? expRes.value.expenditures?.length ?? 0 : 0,
-                receivables:
-                    recRes.status === "fulfilled" ? recRes.value.receivables?.length ?? 0 : 0,
+                counterParties:
+                    cpRes.status === "fulfilled" ? cpRes.value.counter_parties?.length ?? 0 : 0,
+                journalEntries:
+                    jeRes.status === "fulfilled" ? jeRes.value.journal_entries?.length ?? 0 : 0,
+                postings:
+                    postRes.status === "fulfilled" ? postRes.value.postings?.length ?? 0 : 0,
+                gmailTransactions:
+                    gmailRes.status === "fulfilled"
+                        ? gmailRes.value.gmail_transactions?.length ?? 0
+                        : 0,
+                rawTransactions:
+                    rawRes.status === "fulfilled" ? rawRes.value.raw_transactions?.length ?? 0 : 0,
             });
         }
 
@@ -83,11 +107,11 @@ function Dashboard() {
 
     const cards = [
         {
-            title: "Financial Sources",
-            count: counts.financialSources,
-            to: "/financial-sources",
-            Icon: LuWallet,
-            description: "Manage financial sources",
+            title: "Ledger Accounts",
+            count: counts.ledgerAccounts,
+            to: "/ledger-accounts",
+            Icon: LuBookOpen,
+            description: "Manage ledger accounts",
         },
         {
             title: "Accounts",
@@ -111,20 +135,6 @@ function Dashboard() {
             description: "Manage loans",
         },
         {
-            title: "Applications",
-            count: counts.applications,
-            to: "/applications",
-            Icon: MdApps,
-            description: "Manage transaction applications",
-        },
-        {
-            title: "Transactions",
-            count: counts.transactions,
-            to: "/transactions",
-            Icon: TbTransactionRupee,
-            description: "Manage transactions",
-        },
-        {
             title: "Investments",
             count: counts.investments,
             to: "/investments",
@@ -132,28 +142,62 @@ function Dashboard() {
             description: "Manage investments",
         },
         {
-            title: "Expenditure",
-            count: counts.expenditures,
-            to: "/expenditure",
-            Icon: FaReceipt,
-            description: "Manage expenditure targets",
+            title: "Counter Parties",
+            count: counts.counterParties,
+            to: "/counter-parties",
+            Icon: FaUsers,
+            description: "Manage counter parties",
         },
         {
-            title: "Receivables",
-            count: counts.receivables,
-            to: "/receivables",
-            Icon: FaHandHoldingUsd,
-            description: "Manage receivables",
+            title: "Journal Entries",
+            count: counts.journalEntries,
+            to: "/journal-entries",
+            Icon: BsJournalText,
+            description: "Manage journal entries",
+        },
+        {
+            title: "Postings",
+            count: counts.postings,
+            to: "/postings",
+            Icon: MdPostAdd,
+            description: "Manage ledger postings",
+        },
+        {
+            title: "Gmail Transactions",
+            count: counts.gmailTransactions,
+            to: "/gmail-transactions",
+            Icon: FaEnvelope,
+            description: "Manage gmail transactions",
+        },
+        {
+            title: "Raw Transactions",
+            count: counts.rawTransactions,
+            to: "/raw-transactions",
+            Icon: TbDatabaseImport,
+            description: "Manage raw transactions",
         },
     ];
 
     return (
         <>
-            <div className="border-b border-white/10 pb-3">
-                <h2 className="text-base/7 font-semibold text-white">Dashboard</h2>
-                <p className="mt-1 text-sm/6 text-gray-400">
-                    Overview of your Expense Tracker modules.
-                </p>
+            <div className="border-b border-white/10 pb-3 flex items-center justify-between">
+                <div>
+                    <h2 className="text-base/7 font-semibold text-white">Dashboard</h2>
+                    <p className="mt-1 text-sm/6 text-gray-400">
+                        Overview of your Expense Tracker modules.
+                    </p>
+                </div>
+                {apiHealthy !== null && (
+                    <span
+                        className={`text-xs font-medium px-3 py-1 rounded-full border ${
+                            apiHealthy
+                                ? "text-green-400 border-green-500/30 bg-green-500/10"
+                                : "text-red-400 border-red-500/30 bg-red-500/10"
+                        }`}
+                    >
+                        {apiHealthy ? "API Online" : "API Offline"}
+                    </span>
+                )}
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-5">

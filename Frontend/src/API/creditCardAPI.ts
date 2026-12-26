@@ -7,7 +7,7 @@ import type {
     UpdateCreditCardStatusResponse,
     DeleteCreditCardResponse,
 } from "../Components/CreditCards/Types";
-import type { PaginationParams } from "./financialSourceAPI";
+import type { PaginationParams } from "./types";
 
 export async function getCreditCards(params?: PaginationParams): Promise<GetCreditCardDetailsResponse> {
     return axiosClient.get("/api/credit_card/", { params });

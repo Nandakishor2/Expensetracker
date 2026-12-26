@@ -15,7 +15,7 @@ function AddInvestment({ refreshTableFunction }: AddInvestmentProps) {
         investment_number: "",
         investment_name: "",
         investment_amount: 0,
-        financial_source_id: "",
+        ledger_account_id: "",
     };
 
     const [details, setDetails] = useState<CreateInvestment>(defaultDetails);
