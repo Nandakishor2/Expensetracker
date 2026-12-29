@@ -11,6 +11,13 @@ class Counter_Party_Type(str, Enum):
     PERSON = "PERSON"
 
 
+class Counter_Party_Dropdown_Schema(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    name: str = Field(..., description="Name of the counter party/merchant raw type")
+
+
 class Counter_Party_Schema(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -41,13 +48,6 @@ class Create_Counter_Party(BaseModel):
         min_length=1,
         max_length=225,
     )
-    normalized_name: str = Field(
-        ...,
-        description="Normalized name of the counter party.",
-        title="Normalized Name",
-        min_length=1,
-        max_length=225,
-    )
     contact_type: Optional[Counter_Party_Type] = Field(
         None,
         description="Type of the contact, Merchant or someone in our contact",
@@ -66,13 +66,6 @@ class Update_Counter_Party(BaseModel):
         None,
         description="Name of the counter party/merchant raw type",
         title="Name",
-        min_length=1,
-        max_length=225,
-    )
-    normalized_name: Optional[str] = Field(
-        None,
-        description="Normalized name of the counter party.",
-        title="Normalized Name",
         min_length=1,
         max_length=225,
     )

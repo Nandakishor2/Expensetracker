@@ -4,6 +4,18 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from modules.raw_transactions.schema import Applications, Payment_Method
+
+from modules.postings.schema import Create_Multiple_Posting_Base , Create_Posting_Base
+
+class Journal_Entry_Dropdown_Schema(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    name: str = Field(
+        ..., description="Description explaining the purpose of the transaction"
+    )
+
 
 class Journal_Entry_Schema(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -13,7 +25,13 @@ class Journal_Entry_Schema(BaseModel):
     counter_party_id: Optional[UUID] = Field(
         None, description="Person/Merchant who is involved in the transaction"
     )
-    payment_method: str = Field(..., description="Mode of Payment")
+    payment_method: Payment_Method = Field(..., description="Mode of Payment")
+    application: Applications = Field(
+        ..., description="Application used for the transaction"
+    )
+    description: str = Field(
+        ..., description="Description explaining the purpose of the transaction"
+    )
     reference_id: Optional[str] = Field(
         None, description="UPI Reference ID or payload"
     )
@@ -28,7 +46,7 @@ class Journal_Entry_Schema(BaseModel):
     )
 
 
-class Create_Journal_Entry(BaseModel):
+class Create_Journal_Entry(Create_Multiple_Posting_Base):
     effective_date: date = Field(
         ...,
         description="Date of transaction",
@@ -39,12 +57,21 @@ class Create_Journal_Entry(BaseModel):
         description="Person/Merchant who is involved in the transaction",
         title="Counter Party ID",
     )
-    payment_method: str = Field(
+    payment_method: Payment_Method = Field(
         ...,
         description="Mode of Payment",
         title="Payment Method",
+    )
+    application: Applications = Field(
+        ...,
+        description="Application used for the transaction",
+        title="Application",
+    )
+    description: str = Field(
+        ...,
+        description="Description explaining the purpose of the transaction",
+        title="Description",
         min_length=1,
-        max_length=10,
     )
     reference_id: Optional[str] = Field(
         None,
@@ -59,6 +86,8 @@ class Create_Journal_Entry(BaseModel):
     )
 
 
+
+
 class Update_Journal_Entry(BaseModel):
     effective_date: Optional[date] = Field(
         None,
@@ -70,12 +99,21 @@ class Update_Journal_Entry(BaseModel):
         description="Person/Merchant who is involved in the transaction",
         title="Counter Party ID",
     )
-    payment_method: Optional[str] = Field(
+    payment_method: Optional[Payment_Method] = Field(
         None,
         description="Mode of Payment",
         title="Payment Method",
+    )
+    application: Optional[Applications] = Field(
+        None,
+        description="Application used for the transaction",
+        title="Application",
+    )
+    description: Optional[str] = Field(
+        None,
+        description="Description explaining the purpose of the transaction",
+        title="Description",
         min_length=1,
-        max_length=10,
     )
     reference_id: Optional[str] = Field(
         None,

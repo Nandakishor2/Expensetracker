@@ -2,7 +2,7 @@ from typing import Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from .schema import Ledger_Account_Schema
+from .schema import Ledger_Account_Dropdown_Schema, Ledger_Account_Schema
 
 
 class Ledger_Account_Base_Response(BaseModel):
@@ -22,6 +22,12 @@ class Get_Ledger_Account_Details_Response(Ledger_Account_Base_Response):
     )
     ledger_account: Optional[Ledger_Account_Schema] = Field(
         default=None, description="Ledger account details"
+    )
+
+
+class Get_Ledger_Account_Dropdown_Response(Ledger_Account_Base_Response):
+    ledger_accounts: list[Ledger_Account_Dropdown_Schema] = Field(
+        default_factory=list, description="List of ledger account dropdown items"
     )
 
 

@@ -8,7 +8,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy.types import BigInteger, Date, DateTime, Integer, String, Text
 
 from connections.base import Base
-from .schema import Payment_Method, Transaction_Direction
+from .schema import Applications, Payment_Method, Transaction_Direction
 
 
 class Raw_Transactions(Base):
@@ -74,6 +74,12 @@ class Raw_Transactions(Base):
         comment="Payment method of the transaction",
     )
 
+    application: Mapped[Applications] = mapped_column(
+        SQL_Enum(Applications, name="enum_applications"),
+        nullable=False,
+        comment="Application used for the transaction",
+    )
+
     external_ref: Mapped[Optional[str]] = mapped_column(
         String(100),
         nullable=True,
@@ -92,25 +98,6 @@ class Raw_Transactions(Base):
         nullable=False,
         comment="Confidence of the transaction",
     )
-
-    # Internal
-    created_at: Mapped[datetime] = mapped_column(
-        DateTime,
-        nullable=False,
-        server_default=func.now(),
-        comment="Date and time when the raw transaction was created",
-    )
-    # Internal
-    updated_at: Mapped[datetime] = mapped_column(
-        DateTime,
-        nullable=False,
-        server_default=func.now(),
-        onupdate=func.now(),
-        comment="Date and time when the raw transaction was updated",
-    )
-
-    __table_args__ = (PrimaryKeyConstraint("id"),)
-
 
     # Internal
     created_at: Mapped[datetime] = mapped_column(

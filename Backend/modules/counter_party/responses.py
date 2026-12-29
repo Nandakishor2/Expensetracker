@@ -2,7 +2,7 @@ from typing import Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from .schema import Counter_Party_Schema
+from .schema import Counter_Party_Dropdown_Schema, Counter_Party_Schema
 
 
 class Counter_Party_Base_Response(BaseModel):
@@ -22,6 +22,12 @@ class Get_Counter_Party_Details_Response(Counter_Party_Base_Response):
     )
     counter_party: Optional[Counter_Party_Schema] = Field(
         default=None, description="Counter party details"
+    )
+
+
+class Get_Counter_Party_Dropdown_Response(Counter_Party_Base_Response):
+    counter_parties: list[Counter_Party_Dropdown_Schema] = Field(
+        default_factory=list, description="List of counter party dropdown items"
     )
 
 

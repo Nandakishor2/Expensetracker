@@ -9,7 +9,7 @@ from sqlalchemy.types import Date, DateTime, JSON, String, Text
 
 from connections.base import Base
 from modules.counter_party.model import Counter_Party  # noqa: F401
-from modules.raw_transactions.schema import Payment_Method
+from modules.raw_transactions.schema import Applications, Payment_Method
 
 class Journal_Entry(Base):
     __tablename__ = "journal_entries"
@@ -42,6 +42,18 @@ class Journal_Entry(Base):
         SQL_Enum(Payment_Method, name="enum_payment_method"),
         nullable=False,
         comment="Payment method of the transaction",
+    )
+
+    application: Mapped[Applications] = mapped_column(
+        SQL_Enum(Applications, name="enum_applications"),
+        nullable=False,
+        comment="Application used for the transaction",
+    )
+
+    description: Mapped[str] = mapped_column(
+        Text,
+        nullable=False,
+        comment="Description explaining the purpose of the transaction",
     )
 
     reference_id: Mapped[Optional[str]] = mapped_column(

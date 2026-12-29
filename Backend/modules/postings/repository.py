@@ -77,6 +77,20 @@ class Posting_Repository:
             logging.exception("Error while creating posting: %s", sqe)
             raise translate_db_exception(sqe) from sqe
 
+    async def create_bulk_posting(
+        self, request: list[Postings], commit: bool = True
+    ) -> list[Postings]:
+        try:
+            self.async_db.add_all(request)
+            if commit:
+                await self.async_db.commit()
+                for item in request:
+                    await self.async_db.refresh(item)
+            return request
+        except SQLAlchemyError as sqe:
+            logging.exception("Error while creating bulk posting: %s", sqe)
+            raise translate_db_exception(sqe) from sqe
+
     async def update_posting(
         self,
         posting_id: UUID,

@@ -11,6 +11,7 @@ from .responses import (
     Create_Ledger_Account_Response,
     Delete_Ledger_Account_Response,
     Get_Ledger_Account_Details_Response,
+    Get_Ledger_Account_Dropdown_Response,
     Update_Ledger_Account_Status_Response,
 )
 from .schema import Create_Ledger_Account, Update_Ledger_Account
@@ -33,6 +34,27 @@ async def handle_get_ledger_accounts(
     except Exception:
         logging.exception(
             "Some error occurred while fetching ledger accounts: %s", request
+        )
+        raise
+
+
+async def handle_get_ledger_accounts_dropdown(
+    db: AsyncSession,
+) -> Get_Ledger_Account_Dropdown_Response:
+    try:
+        repository = Ledger_Account_Repository(db=db)
+        items = await repository.get_ledger_accounts_dropdown()
+        return Get_Ledger_Account_Dropdown_Response(
+            message="Ledger account dropdown fetched.",
+            status_code=200,
+            ledger_accounts=items,
+        )
+    except Database_Exception as dbe:
+        logging.error("Database error while fetching ledger accounts dropdown")
+        raise dbe
+    except Exception:
+        logging.exception(
+            "Some error occurred while fetching ledger accounts dropdown"
         )
         raise
 

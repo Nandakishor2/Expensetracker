@@ -10,6 +10,7 @@ from .responses import (
     Create_Counter_Party_Response,
     Delete_Counter_Party_Response,
     Get_Counter_Party_Details_Response,
+    Get_Counter_Party_Dropdown_Response,
     Update_Counter_Party_Status_Response,
 )
 from .schema import Create_Counter_Party, Update_Counter_Party
@@ -17,6 +18,7 @@ from .service import (
     handle_create_counter_party,
     handle_delete_counter_party,
     handle_get_counter_parties,
+    handle_get_counter_parties_dropdown,
     handle_get_counter_party_by_id,
     handle_update_counter_party,
 )
@@ -35,6 +37,23 @@ async def get_counter_party_details(
 ):
     response: Get_Counter_Party_Details_Response = (
         await handle_get_counter_parties(request=request, db=db)
+    )
+    return JSONResponse(
+        content=response.model_dump(
+            mode="json", exclude_defaults=True, exclude_none=True
+        ),
+        status_code=response.status_code,
+    )
+
+
+@counter_party_router.get(
+    "/dropdown", response_model=Get_Counter_Party_Dropdown_Response
+)
+async def get_counter_party_dropdown(
+    db: AsyncSession = Depends(get_db),
+):
+    response: Get_Counter_Party_Dropdown_Response = (
+        await handle_get_counter_parties_dropdown(db=db)
     )
     return JSONResponse(
         content=response.model_dump(

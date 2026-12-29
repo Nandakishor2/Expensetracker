@@ -7,6 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from connections.postgres import translate_db_exception
 from exceptions.database import NOT_FOUND_EXCEPTION
+from utility.normalization import normalize_name
 from utility.pagination import PaginationParameters
 from .model import Counter_Party
 from .schema import Update_Counter_Party
@@ -41,6 +42,31 @@ class Counter_Party_Repository:
 
         except SQLAlchemyError as sqe:
             logging.exception("Error while fetching counter parties: %s", sqe)
+            raise translate_db_exception(sqe) from sqe
+
+    async def get_counter_parties_dropdown(self) -> list[dict]:
+        try:
+            query = select(Counter_Party.id, Counter_Party.name).order_by(
+                Counter_Party.name.asc()
+            )
+            result = await self.async_db.execute(query)
+            items = [dict(row) for row in result.mappings().all()]
+
+            if not items:
+                raise NOT_FOUND_EXCEPTION(
+                    details={}, fe_message="No counter parties found"
+                )
+
+            return items
+
+        except NOT_FOUND_EXCEPTION as nfe:
+            logging.exception("Counter parties dropdown list is empty: %s", nfe)
+            raise nfe
+
+        except SQLAlchemyError as sqe:
+            logging.exception(
+                "Error while fetching counter parties dropdown: %s", sqe
+            )
             raise translate_db_exception(sqe) from sqe
 
     async def get_counter_party_by_id(
@@ -91,6 +117,8 @@ class Counter_Party_Repository:
             values = request.model_dump(exclude_defaults=True, exclude_none=True)
             if not values:
                 return await self.get_counter_party_by_id(counter_party_id)
+            if "name" in values:
+                values["normalized_name"] = normalize_name(values["name"])
 
             smt = (
                 update(Counter_Party)
