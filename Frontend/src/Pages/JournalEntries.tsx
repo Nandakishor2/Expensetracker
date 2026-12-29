@@ -6,6 +6,7 @@ import type { JournalEntryDetails } from "../Components/JournalEntries/Types";
 import { deleteJournalEntry, getJournalEntries } from "../API/journalEntryAPI";
 import { useAPIResponse } from "../Context/APIResponse";
 import { useCounterPartyOptions } from "../Utils/useCounterPartyOptions";
+import { useLedgerAccountOptions } from "../Utils/useLedgerAccountOptions";
 import { getErrorMessage, isNotFoundError } from "../Utils/errorUtils";
 
 function JournalEntries() {
@@ -15,10 +16,11 @@ function JournalEntries() {
     const { showSuccess, showFailure } = useAPIResponse();
     const { counterPartiesMap, counterPartyOptions, refreshCounterParties } =
         useCounterPartyOptions();
+    const { ledgerAccountOptions, refreshLedgerAccounts } = useLedgerAccountOptions();
 
     const refreshJournalEntriesTable = useCallback(async () => {
         try {
-            await refreshCounterParties();
+            await Promise.all([refreshCounterParties(), refreshLedgerAccounts()]);
             const responseData = await getJournalEntries({ page: 1, limit: 100 });
             setJournalEntries(responseData.journal_entries || []);
             setSelectedJournalEntry(null);
@@ -31,7 +33,7 @@ function JournalEntries() {
             setJournalEntries([]);
             setSelectedJournalEntry(null);
         }
-    }, [refreshCounterParties, showFailure]);
+    }, [refreshCounterParties, refreshLedgerAccounts, showFailure]);
 
     const handleDeleteJournalEntry = useCallback(
         async (journalEntryId: string) => {
@@ -91,6 +93,7 @@ function JournalEntries() {
             ) : (
                 <AddJournalEntry
                     counterPartyOptions={counterPartyOptions}
+                    ledgerAccountOptions={ledgerAccountOptions}
                     refreshTableFunction={refreshJournalEntriesTable}
                 />
             )}

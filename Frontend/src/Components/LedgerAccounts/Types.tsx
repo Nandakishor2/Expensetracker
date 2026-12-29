@@ -24,11 +24,22 @@ export type CreateLedgerAccount = {
 
 export type UpdateLedgerAccount = Partial<CreateLedgerAccount>;
 
+export type LedgerAccountDropdownItem = {
+    id: string;
+    name: string;
+};
+
 export type GetLedgerAccountDetailsResponse = {
     message: string;
     status_code: number;
     ledger_accounts?: LedgerAccountDetails[];
     ledger_account?: LedgerAccountDetails;
+};
+
+export type GetLedgerAccountDropdownResponse = {
+    message: string;
+    status_code: number;
+    ledger_accounts: LedgerAccountDropdownItem[];
 };
 
 export type CreateLedgerAccountResponse = {

@@ -21,6 +21,7 @@ function toEditableDetails(existing: RawTransactionDetails): CreateRawTransactio
         currency_code: existing.currency_code,
         direction: existing.direction,
         payment_method: existing.payment_method,
+        application: existing.application,
         external_ref: existing.external_ref ?? "",
         transaction_date: existing.transaction_date,
         confidence: Number(existing.confidence),
@@ -42,7 +43,7 @@ function UpdateRawTransaction({
         try {
             const payload: CreateRawTransaction = {
                 ...details,
-                amount: Math.trunc(Number(details.amount)),
+                amount: Number(details.amount),
                 confidence: Math.trunc(Number(details.confidence)),
                 currency_code: details.currency_code.trim().toUpperCase(),
                 external_ref: details.external_ref?.trim() ? details.external_ref.trim() : null,

@@ -18,7 +18,7 @@ function PostingFormFields({
 }: PostingFormFieldsProps) {
     return (
         <>
-            <div className="sm:col-span-3">
+            <div className="sm:col-span-4">
                 <SelectGroup
                     id="drpPostingJournalEntry"
                     name="journal_entry_id"
@@ -28,7 +28,7 @@ function PostingFormFields({
                     onChange={onChange}
                 />
             </div>
-            <div className="sm:col-span-3">
+            <div className="sm:col-span-4">
                 <SelectGroup
                     id="drpPostingLedgerAccount"
                     name="ledger_account_id"
@@ -38,24 +38,14 @@ function PostingFormFields({
                     onChange={onChange}
                 />
             </div>
-            <div className="sm:col-span-3">
+            <div className="sm:col-span-4">
                 <TextGroup
                     id="txtAmountMinor"
                     name="amount_minor"
-                    labelName="AMOUNT (PAISA)"
+                    labelName="AMOUNT (₹)"
                     value={String(postingDetails.amount_minor || "")}
-                    placeholder="Signed non-zero paisa (e.g. 50000)"
+                    placeholder="Signed non-zero rupees (e.g. 500.50)"
                     type="number"
-                    onChange={onChange}
-                />
-            </div>
-            <div className="sm:col-span-3">
-                <TextGroup
-                    id="txtApplicationUsed"
-                    name="application_used"
-                    labelName="APPLICATION USED"
-                    value={postingDetails.application_used}
-                    placeholder="E.g. GPay, PhonePe, HDFC"
                     onChange={onChange}
                 />
             </div>

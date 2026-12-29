@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useState } from "react";
-import { getJournalEntries } from "../API/journalEntryAPI";
-import type { JournalEntryDetails } from "../Components/JournalEntries/Types";
+import { getJournalEntryDropdown } from "../API/journalEntryAPI";
+import type { JournalEntryDropdownItem } from "../Components/JournalEntries/Types";
 import { isNotFoundError } from "./errorUtils";
 
 export function useJournalEntryOptions() {
-    const [journalEntries, setJournalEntries] = useState<JournalEntryDetails[]>([]);
+    const [journalEntries, setJournalEntries] = useState<JournalEntryDropdownItem[]>([]);
 
     const refreshJournalEntries = useCallback(async () => {
         try {
-            const data = await getJournalEntries({ page: 1, limit: 100 });
+            const data = await getJournalEntryDropdown();
             setJournalEntries(data.journal_entries || []);
         } catch (err: unknown) {
             if (!isNotFoundError(err)) {
@@ -22,7 +22,7 @@ export function useJournalEntryOptions() {
         let active = true;
         async function load() {
             try {
-                const data = await getJournalEntries({ page: 1, limit: 100 });
+                const data = await getJournalEntryDropdown();
                 if (active) {
                     setJournalEntries(data.journal_entries || []);
                 }
@@ -45,10 +45,8 @@ export function useJournalEntryOptions() {
     const journalEntryOptions: Record<string, string> = { "": "Select Journal Entry" };
 
     journalEntries.forEach((je) => {
-        const refPart = je.reference_id ? ` - ${je.reference_id}` : "";
-        const label = `${je.effective_date} (${je.payment_method}${refPart})`;
-        journalEntriesMap[je.id] = label;
-        journalEntryOptions[je.id] = label;
+        journalEntriesMap[je.id] = je.name;
+        journalEntryOptions[je.id] = je.name;
     });
 
     return {

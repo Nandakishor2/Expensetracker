@@ -2,6 +2,7 @@ import type { ChangeEvent } from "react";
 import SelectGroup from "../Forms/SelectGroup";
 import TextGroup from "../Forms/TextGroup";
 import type { CreateRawTransaction } from "./Types";
+import { APPLICATION_OPTIONS, PAYMENT_METHOD_OPTIONS } from "../../Utils/transactionEnums";
 
 type RawTransactionFormFieldsProps = {
     rawTransactionDetails: CreateRawTransaction;
@@ -11,13 +12,6 @@ type RawTransactionFormFieldsProps = {
 const DIRECTION_OPTIONS: Record<string, string> = {
     DEBIT: "Debit",
     CREDIT: "Credit",
-};
-
-const PAYMENT_METHOD_OPTIONS: Record<string, string> = {
-    UPI: "UPI",
-    CARD: "Card",
-    NEFT: "NEFT",
-    IMPS: "IMPS",
 };
 
 function RawTransactionFormFields({
@@ -70,9 +64,9 @@ function RawTransactionFormFields({
                 <TextGroup
                     id="txtRawAmount"
                     name="amount"
-                    labelName="AMOUNT (PAISA)"
+                    labelName="AMOUNT (₹)"
                     value={String(rawTransactionDetails.amount)}
-                    placeholder="Amount in paisa (e.g. 50000)"
+                    placeholder="Amount in rupees (e.g. 500.50)"
                     type="number"
                     onChange={onChange}
                 />
@@ -107,7 +101,17 @@ function RawTransactionFormFields({
                     onChange={onChange}
                 />
             </div>
-            <div className="sm:col-span-4">
+            <div className="sm:col-span-3">
+                <SelectGroup
+                    id="drpRawApplication"
+                    name="application"
+                    labelName="APPLICATION"
+                    value={rawTransactionDetails.application}
+                    dropdownItems={APPLICATION_OPTIONS}
+                    onChange={onChange}
+                />
+            </div>
+            <div className="sm:col-span-3">
                 <TextGroup
                     id="txtExternalRef"
                     name="external_ref"
@@ -117,7 +121,7 @@ function RawTransactionFormFields({
                     onChange={onChange}
                 />
             </div>
-            <div className="sm:col-span-4">
+            <div className="sm:col-span-3">
                 <TextGroup
                     id="txtTransactionDate"
                     name="transaction_date"
@@ -127,7 +131,7 @@ function RawTransactionFormFields({
                     onChange={onChange}
                 />
             </div>
-            <div className="sm:col-span-4">
+            <div className="sm:col-span-3">
                 <TextGroup
                     id="txtConfidence"
                     name="confidence"

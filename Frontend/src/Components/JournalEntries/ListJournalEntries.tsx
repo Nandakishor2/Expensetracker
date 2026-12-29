@@ -25,10 +25,16 @@ function ListJournalEntries({
                         <Text color="primary" size="label">Effective Date</Text>
                     </th>
                     <th className="px-4 py-3 whitespace-nowrap text-left">
+                        <Text color="primary" size="label">Description</Text>
+                    </th>
+                    <th className="px-4 py-3 whitespace-nowrap text-left">
                         <Text color="primary" size="label">Counter Party</Text>
                     </th>
                     <th className="px-4 py-3 whitespace-nowrap text-left">
                         <Text color="primary" size="label">Payment Method</Text>
+                    </th>
+                    <th className="px-4 py-3 whitespace-nowrap text-left">
+                        <Text color="primary" size="label">Application</Text>
                     </th>
                     <th className="px-4 py-3 whitespace-nowrap text-left">
                         <Text color="primary" size="label">Reference ID</Text>
@@ -51,6 +57,9 @@ function ListJournalEntries({
                                 </Text>
                             </td>
                             <td className="px-4 py-3 whitespace-nowrap text-left">
+                                <Text color="primary" size="label">{row.description}</Text>
+                            </td>
+                            <td className="px-4 py-3 whitespace-nowrap text-left">
                                 <Text color="primary" size="label">
                                     {row.counter_party_id
                                         ? counterPartiesMap[row.counter_party_id] || row.counter_party_id
@@ -59,6 +68,9 @@ function ListJournalEntries({
                             </td>
                             <td className="px-4 py-3 whitespace-nowrap text-left">
                                 <Text color="primary" size="label">{row.payment_method}</Text>
+                            </td>
+                            <td className="px-4 py-3 whitespace-nowrap text-left">
+                                <Text color="primary" size="label">{row.application}</Text>
                             </td>
                             <td className="px-4 py-3 whitespace-nowrap text-left">
                                 <Text color="primary" size="label">{row.reference_id || "-"}</Text>
@@ -90,7 +102,7 @@ function ListJournalEntries({
                     ))
                 ) : (
                     <tr className="text-center">
-                        <td colSpan={6} className="pt-16 pb-16 text-center">
+                        <td colSpan={8} className="pt-16 pb-16 text-center">
                             <Text color="danger" size="heading">
                                 <h1>There are no journal entries to display</h1>
                             </Text>

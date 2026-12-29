@@ -1,6 +1,9 @@
 import { useState } from "react";
 import Button from "../UI/Button";
-import type { CreateJournalEntry, JournalEntryDetails } from "./Types";
+import type {
+    JournalEntryDetails,
+    UpdateJournalEntry as UpdateJournalEntryPayload,
+} from "./Types";
 import JournalEntryFormFields, { type JournalEntryFormState } from "./JournalEntryFormFields";
 import { updateJournalEntry } from "../../API/journalEntryAPI";
 import { useAPIResponse } from "../../Context/APIResponse";
@@ -17,6 +20,8 @@ function toEditableDetails(existing: JournalEntryDetails): JournalEntryFormState
         effective_date: existing.effective_date,
         counter_party_id: existing.counter_party_id || "",
         payment_method: existing.payment_method,
+        application: existing.application,
+        description: existing.description,
         reference_id: existing.reference_id || "",
         meta_data_text: existing.meta_data ? JSON.stringify(existing.meta_data) : "",
     };
@@ -34,6 +39,11 @@ function UpdateJournalEntry({
     const { showSuccess, showFailure } = useAPIResponse();
 
     const handleUpdate = async () => {
+        if (!details.description.trim()) {
+            showFailure("Description is required");
+            return;
+        }
+
         let parsedMetaData: Record<string, unknown> | null = null;
         if (details.meta_data_text.trim()) {
             try {
@@ -51,10 +61,12 @@ function UpdateJournalEntry({
 
         setIsSubmitting(true);
         try {
-            const payload: CreateJournalEntry = {
+            const payload: UpdateJournalEntryPayload = {
                 effective_date: details.effective_date,
                 counter_party_id: details.counter_party_id || null,
                 payment_method: details.payment_method,
+                application: details.application,
+                description: details.description.trim(),
                 reference_id: details.reference_id.trim() ? details.reference_id.trim() : null,
                 meta_data: parsedMetaData,
             };

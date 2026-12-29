@@ -38,7 +38,10 @@ function ListRawTransactions({
                         <Text color="primary" size="label">Method</Text>
                     </th>
                     <th className="px-4 py-3 whitespace-nowrap text-left">
-                        <Text color="primary" size="label">Amount (Paisa)</Text>
+                        <Text color="primary" size="label">Application</Text>
+                    </th>
+                    <th className="px-4 py-3 whitespace-nowrap text-left">
+                        <Text color="primary" size="label">Amount (₹)</Text>
                     </th>
                     <th className="px-4 py-3 whitespace-nowrap text-left">
                         <Text color="primary" size="label">Confidence</Text>
@@ -75,6 +78,9 @@ function ListRawTransactions({
                                 <Text color="primary" size="label">{row.payment_method}</Text>
                             </td>
                             <td className="px-4 py-3 whitespace-nowrap text-left">
+                                <Text color="primary" size="label">{row.application}</Text>
+                            </td>
+                            <td className="px-4 py-3 whitespace-nowrap text-left">
                                 <Text color="primary" size="label">
                                     {row.amount} {row.currency_code}
                                 </Text>
@@ -104,7 +110,7 @@ function ListRawTransactions({
                     ))
                 ) : (
                     <tr className="text-center">
-                        <td colSpan={9} className="pt-16 pb-16 text-center">
+                        <td colSpan={10} className="pt-16 pb-16 text-center">
                             <Text color="danger" size="heading">
                                 <h1>There are no raw transactions to display</h1>
                             </Text>

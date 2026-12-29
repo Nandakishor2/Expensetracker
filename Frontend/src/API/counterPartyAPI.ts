@@ -3,6 +3,7 @@ import type {
     CreateCounterParty,
     UpdateCounterParty,
     GetCounterPartyDetailsResponse,
+    GetCounterPartyDropdownResponse,
     CreateCounterPartyResponse,
     UpdateCounterPartyStatusResponse,
     DeleteCounterPartyResponse,
@@ -13,6 +14,10 @@ export async function getCounterParties(
     params?: PaginationParams
 ): Promise<GetCounterPartyDetailsResponse> {
     return axiosClient.get("/api/counter_party/", { params });
+}
+
+export async function getCounterPartyDropdown(): Promise<GetCounterPartyDropdownResponse> {
+    return axiosClient.get("/api/counter_party/dropdown");
 }
 
 export async function getCounterPartyById(
