@@ -12,7 +12,6 @@ export type CounterPartyDetails = {
 
 export type CreateCounterParty = {
     name: string;
-    normalized_name: string;
     contact_type?: CounterPartyType | null;
     contact_description?: string | null;
 };

@@ -46,6 +46,7 @@ function PostingFormFields({
                     value={String(postingDetails.amount_minor || "")}
                     placeholder="Signed non-zero rupees (e.g. 500.50)"
                     type="number"
+                    step="0.01"
                     onChange={onChange}
                 />
             </div>

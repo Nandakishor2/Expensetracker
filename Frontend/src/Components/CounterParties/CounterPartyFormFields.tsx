@@ -20,27 +20,17 @@ function CounterPartyFormFields({
 }: CounterPartyFormFieldsProps) {
     return (
         <>
-            <div className="sm:col-span-3">
+            <div className="sm:col-span-4">
                 <TextGroup
                     id="txtCounterPartyName"
                     name="name"
                     labelName="NAME"
                     value={counterPartyDetails.name}
-                    placeholder="Raw counter party name"
+                    placeholder="Counter party name"
                     onChange={onChange}
                 />
             </div>
-            <div className="sm:col-span-3">
-                <TextGroup
-                    id="txtCounterPartyNormalizedName"
-                    name="normalized_name"
-                    labelName="NORMALIZED NAME"
-                    value={counterPartyDetails.normalized_name}
-                    placeholder="Normalized counter party name"
-                    onChange={onChange}
-                />
-            </div>
-            <div className="sm:col-span-3">
+            <div className="sm:col-span-4">
                 <SelectGroup
                     id="drpContactType"
                     name="contact_type"
@@ -50,7 +40,7 @@ function CounterPartyFormFields({
                     onChange={onChange}
                 />
             </div>
-            <div className="sm:col-span-3">
+            <div className="sm:col-span-4">
                 <TextGroup
                     id="txtContactDescription"
                     name="contact_description"

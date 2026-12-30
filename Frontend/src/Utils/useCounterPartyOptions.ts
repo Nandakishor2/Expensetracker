@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useState } from "react";
-import { getCounterParties } from "../API/counterPartyAPI";
-import type { CounterPartyDetails } from "../Components/CounterParties/Types";
+import { getCounterPartyDropdown } from "../API/counterPartyAPI";
+import type { CounterPartyDropdownItem } from "../Components/CounterParties/Types";
 import { isNotFoundError } from "./errorUtils";
 
 export function useCounterPartyOptions() {
-    const [counterParties, setCounterParties] = useState<CounterPartyDetails[]>([]);
+    const [counterParties, setCounterParties] = useState<CounterPartyDropdownItem[]>([]);
 
     const refreshCounterParties = useCallback(async () => {
         try {
-            const data = await getCounterParties({ page: 1, limit: 100 });
+            const data = await getCounterPartyDropdown();
             setCounterParties(data.counter_parties || []);
         } catch (err: unknown) {
             if (!isNotFoundError(err)) {
@@ -22,7 +22,7 @@ export function useCounterPartyOptions() {
         let active = true;
         async function load() {
             try {
-                const data = await getCounterParties({ page: 1, limit: 100 });
+                const data = await getCounterPartyDropdown();
                 if (active) {
                     setCounterParties(data.counter_parties || []);
                 }
@@ -45,11 +45,8 @@ export function useCounterPartyOptions() {
     const counterPartyOptions: Record<string, string> = { "": "None / Optional" };
 
     counterParties.forEach((cp) => {
-        const label = cp.contact_type
-            ? `${cp.normalized_name} (${cp.contact_type})`
-            : cp.normalized_name;
-        counterPartiesMap[cp.id] = label;
-        counterPartyOptions[cp.id] = label;
+        counterPartiesMap[cp.id] = cp.name;
+        counterPartyOptions[cp.id] = cp.name;
     });
 
     return {

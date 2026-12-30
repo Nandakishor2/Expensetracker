@@ -68,6 +68,7 @@ function RawTransactionFormFields({
                     value={String(rawTransactionDetails.amount)}
                     placeholder="Amount in rupees (e.g. 500.50)"
                     type="number"
+                    step="0.01"
                     onChange={onChange}
                 />
             </div>

@@ -184,6 +184,7 @@ function AddJournalEntry({
                                     value={row.amount_minor}
                                     placeholder="+Debit / -Credit (e.g. 500 or -500)"
                                     type="number"
+                                    step="0.01"
                                     onChange={(e) =>
                                         handlePostingChange(index, "amount_minor", e.target.value)
                                     }

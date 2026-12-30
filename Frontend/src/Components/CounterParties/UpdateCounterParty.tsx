@@ -14,7 +14,6 @@ type UpdateCounterPartyProps = {
 function toEditableDetails(existing: CounterPartyDetails): CreateCounterParty {
     return {
         name: existing.name,
-        normalized_name: existing.normalized_name,
         contact_type: existing.contact_type ?? null,
         contact_description: existing.contact_description ?? "",
     };
@@ -35,7 +34,6 @@ function UpdateCounterParty({
         try {
             const payload: CreateCounterParty = {
                 name: details.name,
-                normalized_name: details.normalized_name,
                 contact_type: details.contact_type || null,
                 contact_description: details.contact_description?.trim()
                     ? details.contact_description.trim()
