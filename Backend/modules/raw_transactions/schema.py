@@ -1,9 +1,12 @@
 from datetime import date, datetime
+from decimal import Decimal
 from enum import Enum
-from typing import Optional
+from typing import Optional, Union
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+from utility.currency import paise_to_rupees, rupees_to_paise
 
 
 class Transaction_Direction(str, Enum):
@@ -16,6 +19,40 @@ class Payment_Method(str, Enum):
     CARD = "CARD"
     NEFT = "NEFT"
     IMPS = "IMPS"
+    CASH = "CASH"
+
+
+class Applications(str, Enum):
+    PHONEPE = "PHONEPE"
+    GOOGLE_PAY = "GOOGLE_PAY"
+    PAYTM = "PAYTM"
+    BHIM = "BHIM"
+    AMAZON_PAY = "AMAZON_PAY"
+    CRED = "CRED"
+    NAVI = "NAVI"
+    SUPER_MONEY = "SUPER_MONEY"
+    WHATSAPP_PAY = "WHATSAPP_PAY"
+    MOBIKWIK = "MOBIKWIK"
+    FREECHARGE = "FREECHARGE"
+    AIRTEL_THANKS = "AIRTEL_THANKS"
+    JIO_PAY = "JIO_PAY"
+    SLICE = "SLICE"
+    JUPITER = "JUPITER"
+    FI_MONEY = "FI_MONEY"
+    ONE_CARD = "ONE_CARD"
+    SAMSUNG_PAY = "SAMSUNG_PAY"
+    APPLE_PAY = "APPLE_PAY"
+    PAYPAL = "PAYPAL"
+    GROWW = "GROWW"
+    ZERODHA = "ZERODHA"
+    NET_BANKING = "NET_BANKING"
+    BANK_APP = "BANK_APP"
+    RAZORPAY = "RAZORPAY"
+    CASHFREE = "CASHFREE"
+    PAYU = "PAYU"
+    STRIPE = "STRIPE"
+    CASH = "CASH"
+    OTHER = "OTHER"
 
 
 class Raw_Transaction_Schema(BaseModel):
@@ -34,9 +71,9 @@ class Raw_Transaction_Schema(BaseModel):
     normalized_receiver: str = Field(
         ..., description="Normalized receiver which will be used for future reference"
     )
-    amount: int = Field(
+    amount: Union[int, float] = Field(
         ...,
-        description="Amounts stored in Paisas that is ₹500.00 its stored as 50000, and is Signed",
+        description="Transaction amount in Rupees (converted from stored Paise)",
     )
     currency_code: str = Field(
         ..., description="Currency code of the transaction"
@@ -46,6 +83,9 @@ class Raw_Transaction_Schema(BaseModel):
     )
     payment_method: Payment_Method = Field(
         ..., description="Payment method of the transaction"
+    )
+    application: Applications = Field(
+        ..., description="Application used for the transaction"
     )
     external_ref: Optional[str] = Field(
         None, description="External reference of the transaction"
@@ -62,6 +102,11 @@ class Raw_Transaction_Schema(BaseModel):
     updated_at: datetime = Field(
         ..., description="Date and time when the raw transaction was updated"
     )
+
+    @field_validator("amount", mode="before")
+    @classmethod
+    def convert_paise_to_rupees(cls, value: Union[int, Decimal]) -> float:
+        return paise_to_rupees(value)
 
 
 class Create_Raw_Transaction(BaseModel):
@@ -91,9 +136,9 @@ class Create_Raw_Transaction(BaseModel):
         min_length=1,
         max_length=100,
     )
-    amount: int = Field(
+    amount: Union[Decimal, int, float] = Field(
         ...,
-        description="Amounts stored in Paisas that is ₹500.00 its stored as 50000, and is Signed",
+        description="Transaction amount in Rupees (e.g. 500 or 500.50); stored as signed Paise",
         title="Amount",
     )
     currency_code: str = Field(
@@ -113,6 +158,11 @@ class Create_Raw_Transaction(BaseModel):
         description="Payment method of the transaction",
         title="Payment Method",
     )
+    application: Applications = Field(
+        ...,
+        description="Application used for the transaction",
+        title="Application",
+    )
     external_ref: Optional[str] = Field(
         None,
         description="External reference of the transaction",
@@ -130,6 +180,11 @@ class Create_Raw_Transaction(BaseModel):
         description="Confidence of the transaction",
         title="Confidence",
     )
+
+    @field_validator("amount", mode="before")
+    @classmethod
+    def convert_rupees_to_paise(cls, value: Union[Decimal, int, float, str]) -> int:
+        return rupees_to_paise(value)
 
 
 class Update_Raw_Transaction(BaseModel):
@@ -159,9 +214,9 @@ class Update_Raw_Transaction(BaseModel):
         min_length=1,
         max_length=100,
     )
-    amount: Optional[int] = Field(
+    amount: Optional[Union[Decimal, int, float]] = Field(
         None,
-        description="Amounts stored in Paisas that is ₹500.00 its stored as 50000, and is Signed",
+        description="Transaction amount in Rupees (e.g. 500 or 500.50); stored as signed Paise",
         title="Amount",
     )
     currency_code: Optional[str] = Field(
@@ -181,6 +236,11 @@ class Update_Raw_Transaction(BaseModel):
         description="Payment method of the transaction",
         title="Payment Method",
     )
+    application: Optional[Applications] = Field(
+        None,
+        description="Application used for the transaction",
+        title="Application",
+    )
     external_ref: Optional[str] = Field(
         None,
         description="External reference of the transaction",
@@ -198,3 +258,12 @@ class Update_Raw_Transaction(BaseModel):
         description="Confidence of the transaction",
         title="Confidence",
     )
+
+    @field_validator("amount", mode="before")
+    @classmethod
+    def convert_rupees_to_paise(
+        cls, value: Optional[Union[Decimal, int, float, str]]
+    ) -> Optional[int]:
+        if value is None:
+            return None
+        return rupees_to_paise(value)

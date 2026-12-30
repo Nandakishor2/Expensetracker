@@ -4,6 +4,7 @@ from uuid import UUID
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from exceptions.database import Database_Exception
+from utility.normalization import normalize_name
 from utility.pagination import PaginationParameters
 from .model import Counter_Party
 from .repository import Counter_Party_Repository
@@ -11,6 +12,7 @@ from .responses import (
     Create_Counter_Party_Response,
     Delete_Counter_Party_Response,
     Get_Counter_Party_Details_Response,
+    Get_Counter_Party_Dropdown_Response,
     Update_Counter_Party_Status_Response,
 )
 from .schema import Create_Counter_Party, Update_Counter_Party
@@ -33,6 +35,27 @@ async def handle_get_counter_parties(
     except Exception:
         logging.exception(
             "Some error occurred while fetching counter parties: %s", request
+        )
+        raise
+
+
+async def handle_get_counter_parties_dropdown(
+    db: AsyncSession,
+) -> Get_Counter_Party_Dropdown_Response:
+    try:
+        repository = Counter_Party_Repository(db=db)
+        items = await repository.get_counter_parties_dropdown()
+        return Get_Counter_Party_Dropdown_Response(
+            message="Counter party dropdown fetched.",
+            status_code=200,
+            counter_parties=items,
+        )
+    except Database_Exception as dbe:
+        logging.error("Database error while fetching counter parties dropdown")
+        raise dbe
+    except Exception:
+        logging.exception(
+            "Some error occurred while fetching counter parties dropdown"
         )
         raise
 
@@ -69,7 +92,10 @@ async def handle_create_counter_party(
 ) -> Create_Counter_Party_Response:
     try:
         repository = Counter_Party_Repository(db=db)
-        entity_instance = Counter_Party(**request_body.model_dump())
+        entity_instance = Counter_Party(
+            **request_body.model_dump(),
+            normalized_name=normalize_name(request_body.name),
+        )
         item = await repository.create_counter_party(request=entity_instance)
         return Create_Counter_Party_Response(
             message="Counter party created successfully.",

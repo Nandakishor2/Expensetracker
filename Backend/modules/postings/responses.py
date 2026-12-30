@@ -16,6 +16,9 @@ class Create_Posting_Response(Posting_Base_Response):
     posting: Posting_Schema
 
 
+class Create_Bulk_Posting_Response(Posting_Base_Response):
+    postings: list[Posting_Schema]
+
 class Get_Posting_Details_Response(Posting_Base_Response):
     postings: Optional[list[Posting_Schema]] = Field(
         default=None, description="List of postings"

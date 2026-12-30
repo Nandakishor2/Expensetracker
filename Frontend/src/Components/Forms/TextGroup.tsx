@@ -5,10 +5,11 @@ type FormFieldGroupProps = {
     value: string;
     placeholder?: string;
     type?: string;
+    step?: string;
     onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
 }
 
-function TextGroup({ id, name, labelName, value, placeholder, onChange, type = "text" }: FormFieldGroupProps) {
+function TextGroup({ id, name, labelName, value, placeholder, onChange, type = "text", step }: FormFieldGroupProps) {
     return (
 
         <div className="w-full">
@@ -18,6 +19,7 @@ function TextGroup({ id, name, labelName, value, placeholder, onChange, type = "
                     <input
                         id={id}
                         type={type}
+                        step={step}
                         name={name}
                         placeholder={placeholder}
                         value={value || ""}

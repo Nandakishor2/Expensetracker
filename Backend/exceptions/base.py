@@ -62,6 +62,12 @@ class ErrorType(Enum):
     OIDC_VERIFICATION_ERROR = "OIDC_VERIFICATION_ERROR"
     AUTHORIZATION_ERROR = "AUTHORIZATION_ERROR"
     INVALID_OIDC_TOKEN_ERROR = "INVALID_OIDC_TOKEN_ERROR"
+
+
+    #=============================
+    # Posting Error
+    #=============================
+    NETSUM_NOT_ZERO = "NETSUM_NOT_ZERO"
     
 
 class Base_Application_Exception(Exception, ABC):

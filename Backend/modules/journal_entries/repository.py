@@ -43,6 +43,34 @@ class Journal_Entry_Repository:
             logging.exception("Error while fetching journal entries: %s", sqe)
             raise translate_db_exception(sqe) from sqe
 
+    async def get_journal_entries_dropdown(self) -> list[dict]:
+        try:
+            query = select(
+                Journal_Entry.id, Journal_Entry.description.label("name")
+            ).order_by(
+                Journal_Entry.effective_date.desc(),
+                Journal_Entry.created_at.desc(),
+            )
+            result = await self.async_db.execute(query)
+            items = [dict(row) for row in result.mappings().all()]
+
+            if not items:
+                raise NOT_FOUND_EXCEPTION(
+                    details={}, fe_message="No journal entries found"
+                )
+
+            return items
+
+        except NOT_FOUND_EXCEPTION as nfe:
+            logging.exception("Journal entries dropdown list is empty: %s", nfe)
+            raise nfe
+
+        except SQLAlchemyError as sqe:
+            logging.exception(
+                "Error while fetching journal entries dropdown: %s", sqe
+            )
+            raise translate_db_exception(sqe) from sqe
+
     async def get_journal_entry_by_id(
         self, journal_entry_id: UUID
     ) -> Journal_Entry:

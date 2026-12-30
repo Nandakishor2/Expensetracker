@@ -1,5 +1,38 @@
 export type TransactionDirection = "DEBIT" | "CREDIT";
-export type PaymentMethod = "UPI" | "CARD" | "NEFT" | "IMPS";
+
+export type PaymentMethod = "UPI" | "CARD" | "NEFT" | "IMPS" | "CASH";
+
+export type Application =
+    | "PHONEPE"
+    | "GOOGLE_PAY"
+    | "PAYTM"
+    | "BHIM"
+    | "AMAZON_PAY"
+    | "CRED"
+    | "NAVI"
+    | "SUPER_MONEY"
+    | "WHATSAPP_PAY"
+    | "MOBIKWIK"
+    | "FREECHARGE"
+    | "AIRTEL_THANKS"
+    | "JIO_PAY"
+    | "SLICE"
+    | "JUPITER"
+    | "FI_MONEY"
+    | "ONE_CARD"
+    | "SAMSUNG_PAY"
+    | "APPLE_PAY"
+    | "PAYPAL"
+    | "GROWW"
+    | "ZERODHA"
+    | "NET_BANKING"
+    | "BANK_APP"
+    | "RAZORPAY"
+    | "CASHFREE"
+    | "PAYU"
+    | "STRIPE"
+    | "CASH"
+    | "OTHER";
 
 export type RawTransactionDetails = {
     id: string;
@@ -11,6 +44,7 @@ export type RawTransactionDetails = {
     currency_code: string;
     direction: TransactionDirection;
     payment_method: PaymentMethod;
+    application: Application;
     external_ref?: string | null;
     transaction_date: string;
     confidence: number;
@@ -27,6 +61,7 @@ export type CreateRawTransaction = {
     currency_code: string;
     direction: TransactionDirection;
     payment_method: PaymentMethod;
+    application: Application;
     external_ref?: string | null;
     transaction_date: string;
     confidence: number;

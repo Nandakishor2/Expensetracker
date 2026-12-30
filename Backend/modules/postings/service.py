@@ -8,12 +8,13 @@ from utility.pagination import PaginationParameters
 from .model import Postings
 from .repository import Posting_Repository
 from .responses import (
+    Create_Bulk_Posting_Response,
     Create_Posting_Response,
     Delete_Posting_Response,
     Get_Posting_Details_Response,
     Update_Posting_Status_Response,
 )
-from .schema import Create_Posting, Update_Posting
+from .schema import Create_Posting, Update_Posting,Create_Multiple_Posting
 
 
 async def handle_get_postings(
@@ -84,6 +85,32 @@ async def handle_create_posting(
         )
         raise
 
+async def handle_create_multiple_postings(
+    request_body: Create_Multiple_Posting, db: AsyncSession
+) -> Create_Bulk_Posting_Response:
+    try:
+        repository = Posting_Repository(db=db)
+        result = await repository.create_bulk_posting(
+            request=[Postings(**row.model_dump()) for row in request_body.postings],
+            commit=True,
+        )
+        return Create_Bulk_Posting_Response(
+            message="Posting created successfully.",
+            status_code=200,
+            postings=result,
+        )
+    except Database_Exception as dbe:
+        logging.error(
+            "Database error while creating bulk postings with body: %s",
+            request_body,
+        )
+        raise dbe
+    except Exception:
+        logging.exception(
+            "Some error occurred while creating bulk postings with body: %s",
+            request_body,
+        )
+        raise
 
 async def handle_update_posting(
     posting_id: UUID,

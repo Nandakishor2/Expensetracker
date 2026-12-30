@@ -11,14 +11,16 @@ from .responses import (
     Delete_Posting_Response,
     Get_Posting_Details_Response,
     Update_Posting_Status_Response,
+    Create_Bulk_Posting_Response
 )
-from .schema import Create_Posting, Update_Posting
+from .schema import Create_Posting, Update_Posting, Create_Multiple_Posting
 from .service import (
     handle_create_posting,
     handle_delete_posting,
     handle_get_posting_by_id,
     handle_get_postings,
     handle_update_posting,
+    handle_create_multiple_postings
 )
 
 posting_router = APIRouter(prefix="/api/posting", tags=["Posting"])
@@ -71,6 +73,21 @@ async def create_posting_details(
         status_code=response.status_code,
     )
 
+
+@posting_router.post("/bulk", response_model=Create_Bulk_Posting_Response)
+async def create_bulk_posting_details(
+    request: Create_Multiple_Posting,
+    db: AsyncSession = Depends(get_db),
+):
+    response: Create_Bulk_Posting_Response = await handle_create_multiple_postings(
+        request_body=request, db=db
+    )
+    return JSONResponse(
+        content=response.model_dump(
+            mode="json", exclude_defaults=True, exclude_none=True
+        ),
+        status_code=response.status_code,
+    )
 
 @posting_router.patch("/{posting_id}", response_model=Update_Posting_Status_Response)
 async def update_posting_details(

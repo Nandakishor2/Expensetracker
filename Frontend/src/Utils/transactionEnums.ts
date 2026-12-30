@@ -1,0 +1,42 @@
+import type { Application, PaymentMethod } from "../Components/RawTransactions/Types";
+
+export const PAYMENT_METHOD_OPTIONS: Record<PaymentMethod, string> = {
+    UPI: "UPI",
+    CARD: "Card",
+    NEFT: "NEFT",
+    IMPS: "IMPS",
+    CASH: "Cash",
+};
+
+export const APPLICATION_OPTIONS: Record<Application, string> = {
+    PHONEPE: "PhonePe",
+    GOOGLE_PAY: "Google Pay",
+    PAYTM: "Paytm",
+    BHIM: "BHIM",
+    AMAZON_PAY: "Amazon Pay",
+    CRED: "CRED",
+    NAVI: "Navi",
+    SUPER_MONEY: "super.money",
+    WHATSAPP_PAY: "WhatsApp Pay",
+    MOBIKWIK: "MobiKwik",
+    FREECHARGE: "Freecharge",
+    AIRTEL_THANKS: "Airtel Thanks",
+    JIO_PAY: "JioPay",
+    SLICE: "Slice",
+    JUPITER: "Jupiter",
+    FI_MONEY: "Fi Money",
+    ONE_CARD: "OneCard",
+    SAMSUNG_PAY: "Samsung Pay",
+    APPLE_PAY: "Apple Pay",
+    PAYPAL: "PayPal",
+    GROWW: "Groww",
+    ZERODHA: "Zerodha",
+    NET_BANKING: "Net Banking",
+    BANK_APP: "Bank App",
+    RAZORPAY: "Razorpay",
+    CASHFREE: "Cashfree",
+    PAYU: "PayU",
+    STRIPE: "Stripe",
+    CASH: "Cash",
+    OTHER: "Other",
+};

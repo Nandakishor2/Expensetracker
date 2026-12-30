@@ -16,7 +16,6 @@ const DEFAULT_DETAILS: CreatePosting = {
     journal_entry_id: "",
     ledger_account_id: "",
     amount_minor: 0,
-    application_used: "",
 };
 
 function AddPosting({
@@ -33,7 +32,7 @@ function AddPosting({
         try {
             const payload: CreatePosting = {
                 ...details,
-                amount_minor: Math.trunc(Number(details.amount_minor)),
+                amount_minor: Number(details.amount_minor),
             };
             const res = await createPosting(payload);
             showSuccess(res.message || "Posting created successfully.", 3000);

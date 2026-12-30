@@ -43,6 +43,31 @@ class Ledger_Account_Repository:
             logging.exception("Error while fetching ledger accounts: %s", sqe)
             raise translate_db_exception(sqe) from sqe
 
+    async def get_ledger_accounts_dropdown(self) -> list[dict]:
+        try:
+            query = select(Ledger_Accounts.id, Ledger_Accounts.name).order_by(
+                Ledger_Accounts.name.asc()
+            )
+            result = await self.async_db.execute(query)
+            items = [dict(row) for row in result.mappings().all()]
+
+            if not items:
+                raise NOT_FOUND_EXCEPTION(
+                    details={}, fe_message="No ledger accounts found"
+                )
+
+            return items
+
+        except NOT_FOUND_EXCEPTION as nfe:
+            logging.exception("Ledger accounts dropdown list is empty: %s", nfe)
+            raise nfe
+
+        except SQLAlchemyError as sqe:
+            logging.exception(
+                "Error while fetching ledger accounts dropdown: %s", sqe
+            )
+            raise translate_db_exception(sqe) from sqe
+
     async def get_ledger_account_by_id(
         self, ledger_account_id: UUID
     ) -> Ledger_Accounts:

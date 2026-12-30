@@ -10,6 +10,7 @@ from .responses import (
     Create_Ledger_Account_Response,
     Delete_Ledger_Account_Response,
     Get_Ledger_Account_Details_Response,
+    Get_Ledger_Account_Dropdown_Response,
     Update_Ledger_Account_Status_Response,
 )
 from .schema import Create_Ledger_Account, Update_Ledger_Account
@@ -18,6 +19,7 @@ from .service import (
     handle_delete_ledger_account,
     handle_get_ledger_account_by_id,
     handle_get_ledger_accounts,
+    handle_get_ledger_accounts_dropdown,
     handle_update_ledger_account,
 )
 
@@ -35,6 +37,23 @@ async def get_ledger_account_details(
 ):
     response: Get_Ledger_Account_Details_Response = (
         await handle_get_ledger_accounts(request=request, db=db)
+    )
+    return JSONResponse(
+        content=response.model_dump(
+            mode="json", exclude_defaults=True, exclude_none=True
+        ),
+        status_code=response.status_code,
+    )
+
+
+@ledger_account_router.get(
+    "/dropdown", response_model=Get_Ledger_Account_Dropdown_Response
+)
+async def get_ledger_account_dropdown(
+    db: AsyncSession = Depends(get_db),
+):
+    response: Get_Ledger_Account_Dropdown_Response = (
+        await handle_get_ledger_accounts_dropdown(db=db)
     )
     return JSONResponse(
         content=response.model_dump(

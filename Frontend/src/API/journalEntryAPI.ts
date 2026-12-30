@@ -3,6 +3,7 @@ import type {
     CreateJournalEntry,
     UpdateJournalEntry,
     GetJournalEntryDetailsResponse,
+    GetJournalEntryDropdownResponse,
     CreateJournalEntryResponse,
     UpdateJournalEntryStatusResponse,
     DeleteJournalEntryResponse,
@@ -13,6 +14,10 @@ export async function getJournalEntries(
     params?: PaginationParams
 ): Promise<GetJournalEntryDetailsResponse> {
     return axiosClient.get("/api/journal_entry/", { params });
+}
+
+export async function getJournalEntryDropdown(): Promise<GetJournalEntryDropdownResponse> {
+    return axiosClient.get("/api/journal_entry/dropdown");
 }
 
 export async function getJournalEntryById(

@@ -21,6 +21,7 @@ function getDefaultDetails(): CreateRawTransaction {
         currency_code: "INR",
         direction: "DEBIT",
         payment_method: "UPI",
+        application: "OTHER",
         external_ref: "",
         transaction_date: formatToISTDateInput(new Date()),
         confidence: 0,
@@ -37,7 +38,7 @@ function AddRawTransaction({ refreshTableFunction }: AddRawTransactionProps) {
         try {
             const payload: CreateRawTransaction = {
                 ...details,
-                amount: Math.trunc(Number(details.amount)),
+                amount: Number(details.amount),
                 confidence: Math.trunc(Number(details.confidence)),
                 currency_code: details.currency_code.trim().toUpperCase(),
                 external_ref: details.external_ref?.trim() ? details.external_ref.trim() : null,

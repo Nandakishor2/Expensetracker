@@ -18,7 +18,6 @@ function toEditableDetails(existing: PostingDetails): CreatePosting {
         journal_entry_id: existing.journal_entry_id,
         ledger_account_id: existing.ledger_account_id,
         amount_minor: Number(existing.amount_minor),
-        application_used: existing.application_used,
     };
 }
 
@@ -39,7 +38,7 @@ function UpdatePosting({
         try {
             const payload: CreatePosting = {
                 ...details,
-                amount_minor: Math.trunc(Number(details.amount_minor)),
+                amount_minor: Number(details.amount_minor),
             };
             const res = await updatePosting(existingDetails.id, payload);
             showSuccess(res.message || "Posting is updated", 3000);

@@ -1,9 +1,11 @@
 import axiosClient from "./axiosClient";
 import type {
     CreatePosting,
+    CreateMultiplePosting,
     UpdatePosting,
     GetPostingDetailsResponse,
     CreatePostingResponse,
+    CreateBulkPostingResponse,
     UpdatePostingStatusResponse,
     DeletePostingResponse,
 } from "../Components/Postings/Types";
@@ -25,6 +27,12 @@ export async function createPosting(
     posting: CreatePosting
 ): Promise<CreatePostingResponse> {
     return axiosClient.post("/api/posting/", posting);
+}
+
+export async function createBulkPostings(
+    payload: CreateMultiplePosting
+): Promise<CreateBulkPostingResponse> {
+    return axiosClient.post("/api/posting/bulk", payload);
 }
 
 export async function updatePosting(

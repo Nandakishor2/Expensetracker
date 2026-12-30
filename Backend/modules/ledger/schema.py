@@ -14,6 +14,13 @@ class Ledger_Classification(str, Enum):
     EQUITY = "EQUITY"
 
 
+class Ledger_Account_Dropdown_Schema(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    name: str = Field(..., description="Name of the ledger account")
+
+
 class Ledger_Account_Schema(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

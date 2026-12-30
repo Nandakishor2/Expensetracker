@@ -9,7 +9,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
-from sqlalchemy.types import BigInteger, DateTime, String
+from sqlalchemy.types import BigInteger, DateTime
 
 from connections.base import Base
 from modules.journal_entries.model import Journal_Entry  # noqa: F401
@@ -49,12 +49,6 @@ class Postings(Base):
         BigInteger,
         nullable=False,
         comment="Amounts stored in Paisas that is ₹500.00 its stored as 50000, and is Signed",
-    )
-
-    application_used: Mapped[str] = mapped_column(
-        String(20),
-        nullable=False,
-        comment="Name of the application used to create the transaction.",
     )
 
     # Internal

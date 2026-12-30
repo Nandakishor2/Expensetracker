@@ -12,6 +12,7 @@ import JournalEntries from "../Pages/JournalEntries";
 import Postings from "../Pages/Postings";
 import GmailTransactions from "../Pages/GmailTransactions";
 import RawTransactions from "../Pages/RawTransactions";
+import JournalCanvas from "../Components/TransactionCanvas/JournalCanvas";
 
 function MainActivity() {
     return (
@@ -25,6 +26,7 @@ function MainActivity() {
             <div className="sm:col-span-10 h-screen bg-gray-800 p-2 overflow-auto">
                 <Routes>
                     <Route path="/" element={<Dashboard />} />
+                    <Route path="/transaction-canvas" element={<JournalCanvas />} />
                     <Route path="/ledger-accounts" element={<LedgerAccounts />} />
                     <Route path="/accounts" element={<Accounts />} />
                     <Route path="/credit-cards" element={<CreditCards />} />

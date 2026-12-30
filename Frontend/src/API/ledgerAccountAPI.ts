@@ -3,6 +3,7 @@ import type {
     CreateLedgerAccount,
     UpdateLedgerAccount,
     GetLedgerAccountDetailsResponse,
+    GetLedgerAccountDropdownResponse,
     CreateLedgerAccountResponse,
     UpdateLedgerAccountStatusResponse,
     DeleteLedgerAccountResponse,
@@ -13,6 +14,10 @@ export async function getLedgerAccounts(
     params?: PaginationParams
 ): Promise<GetLedgerAccountDetailsResponse> {
     return axiosClient.get("/api/ledger_account/", { params });
+}
+
+export async function getLedgerAccountDropdown(): Promise<GetLedgerAccountDropdownResponse> {
+    return axiosClient.get("/api/ledger_account/dropdown");
 }
 
 export async function getLedgerAccountById(

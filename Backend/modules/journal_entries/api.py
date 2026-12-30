@@ -10,6 +10,7 @@ from .responses import (
     Create_Journal_Entry_Response,
     Delete_Journal_Entry_Response,
     Get_Journal_Entry_Details_Response,
+    Get_Journal_Entry_Dropdown_Response,
     Update_Journal_Entry_Status_Response,
 )
 from .schema import Create_Journal_Entry, Update_Journal_Entry
@@ -17,6 +18,7 @@ from .service import (
     handle_create_journal_entry,
     handle_delete_journal_entry,
     handle_get_journal_entries,
+    handle_get_journal_entries_dropdown,
     handle_get_journal_entry_by_id,
     handle_update_journal_entry,
 )
@@ -35,6 +37,23 @@ async def get_journal_entry_details(
 ):
     response: Get_Journal_Entry_Details_Response = (
         await handle_get_journal_entries(request=request, db=db)
+    )
+    return JSONResponse(
+        content=response.model_dump(
+            mode="json", exclude_defaults=True, exclude_none=True
+        ),
+        status_code=response.status_code,
+    )
+
+
+@journal_entry_router.get(
+    "/dropdown", response_model=Get_Journal_Entry_Dropdown_Response
+)
+async def get_journal_entry_dropdown(
+    db: AsyncSession = Depends(get_db),
+):
+    response: Get_Journal_Entry_Dropdown_Response = (
+        await handle_get_journal_entries_dropdown(db=db)
     )
     return JSONResponse(
         content=response.model_dump(
